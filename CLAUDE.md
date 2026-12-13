@@ -16,7 +16,7 @@
 - Tests: `*.spec.ts` (Vitest). Nuevo contenido de seguridad → `content.ts`, siempre con fuente.
 
 ## Decisiones cerradas
-- PWA **Angular** offline primero; Capacitor (iOS/Android) después. Sin backend, cuentas ni telemetría.
+- PWA **Angular** offline primero (service worker ngsw: ficheros con hash cache-first y navegación/`index.html` en «freshness» = red primero con caché de respaldo; no se escribe SW propio; e2e sin red: `npm run e2e` tras `npm run build`; shell: `npm run test:shell`); Capacitor (iOS/Android) después. Sin backend, cuentas ni telemetría.
 - Enfoque: quedarse en casa primero + plan familiar; huida corta y asistida (movilidad reducida, vida urbana).
 - Hogar parametrizable (adultos, jóvenes, niños, bebés, movilidad reducida, mascotas), vivienda **genérica** (piso con planta, o casa/chalet) y coche. Los valores por defecto y los ejemplos nunca reflejan datos de la familia del autor. Kits personalizables.
 - Teléfono de emergencias 112 solo como información: **sin botón de llamada directa** (decisión del usuario).
