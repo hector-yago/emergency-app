@@ -256,9 +256,9 @@ export class PrepScreen {
       { key: 'nombre', label: t('prep.etiqueta.nombreYApellidos'), hint: '' },
       { key: 'nacimiento', label: t('prep.etiqueta.fechaDeNacimiento'), hint: 'dd/mm/aaaa' },
     ] },
-    { title: 'Salud', fields: [
+    { title: t('prep.titulo.salud'), fields: [
       { key: 'sangre', label: t('prep.etiqueta.grupoSanguineo'), hint: t('prep.ayuda.pEjA') },
-      { key: 'alergias', label: 'Alergias', hint: t('prep.ayuda.medicamentosAlimentosLatex'), long: true },
+      { key: 'alergias', label: t('prep.etiqueta.alergias'), hint: t('prep.ayuda.medicamentosAlimentosLatex'), long: true },
       { key: 'medicacion', label: t('prep.etiqueta.medicacionHabitualYDosis'), hint: '', long: true },
       { key: 'enfermedades', label: t('prep.etiqueta.enfermedadesOCondiciones'), hint: t('prep.ayuda.diabetesEpilepsiaMarcapasos'), long: true },
       { key: 'ayudas', label: t('prep.etiqueta.productosDeApoyo'), hint: t('prep.ayuda.bastonAudifonoOxigenoGafas'), long: true },
@@ -269,7 +269,7 @@ export class PrepScreen {
     { title: t('prep.titulo.contactosDeEmergencia'), fields: [
       { key: 'contactos', label: t('prep.etiqueta.aQuienAvisarNombre'), hint: '', long: true },
     ] },
-    { title: 'Otros', fields: [
+    { title: t('prep.titulo.otros'), fields: [
       { key: 'notas', label: t('prep.etiqueta.otrasNotasUtiles'), hint: t('prep.ayuda.mascotasLlavesIndicacionesPara'), long: true },
     ] },
   ];
@@ -315,7 +315,7 @@ export class PrepScreen {
   }
 
   protected status(e: Emergency): string {
-    return needsKit(e) ? t('prep.texto.faltaKit') : this.isDone(e) ? 'Revisada' : 'Pendiente';
+    return needsKit(e) ? t('prep.texto.faltaKit') : this.isDone(e) ? t('prep.texto.revisada') : t('prep.texto.pendiente');
   }
 
   /** Una emergencia que exige salir de casa no se completa sin kit. */

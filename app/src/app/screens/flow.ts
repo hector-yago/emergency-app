@@ -138,7 +138,7 @@ export class FlowScreen {
 
   protected readonly isAlert = computed(() => this.store.state().mode === 'alerta');
   protected readonly label = computed(() => (this.isAlert() ? 'ALERTA' : 'EMERGENCIA'));
-  protected readonly modeName = computed(() => (this.isAlert() ? 'Alerta' : 'Emergencia'));
+  protected readonly modeName = computed(() => (this.isAlert() ? t('app.modo.alerta.nombre') : t('app.modo.emergencia.nombre')));
   protected readonly all = computed(() => resolveAll(this.store.state()));
   protected readonly mine = computed(() => this.all().filter((x) => x.inPlan));
   protected readonly others = computed(() => this.all().filter((x) => !x.inPlan));
@@ -174,7 +174,7 @@ export class FlowScreen {
     const e = this.e();
     if (!e) return [];
     const g = this.goingTo();
-    const modo = this.isAlert() ? 'Alerta' : 'Emergencia';
+    const modo = this.isAlert() ? t('app.modo.alerta.nombre') : t('app.modo.emergencia.nombre');
     const ctx = (fase: string) => ({
       nombre: s.me.trim() || t('flow.texto.unFamiliar'), modo, emergencia: e.name, fase,
       punto: g ? (g.notes ? `${g.name} (${g.notes})` : g.name) : '',

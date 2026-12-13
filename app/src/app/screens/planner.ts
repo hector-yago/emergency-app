@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { t } from '../core/i18n';
 import { Emergency, newPhase, removedEmergencies, resolveAll } from '../core/emergencies';
 import { DEFAULT_NOTICES, PLACEHOLDERS, renderNotice } from '../core/notify';
 import { KIT_TYPES, kitList, visibleKit } from '../core/kit';
@@ -18,55 +19,55 @@ type Kind = 'alerta' | 'emergencia';
   imports: [Ic, KitsScreen],
   template: `
     @if (current(); as e) {
-      <div class="crumb"><button class="btn ghost small" (click)="close()">← Atrás</button>
-        <span class="muted">Planificar › {{ e.name }}</span></div>
+      <div class="crumb"><button class="btn ghost small" (click)="close()">{{ t('prep.boton.atras') }}</button>
+        <span class="muted">{{ t('planner.texto.planificar', { p0: e.name }) }}</span></div>
       <h1><app-ic [name]="e.icon" /> {{ e.name }}</h1>
 
       <div class="card">
         <div class="grid">
-          <div><label class="mini" for="e-icon">Emoji propio (opcional)</label>
+          <div><label class="mini" for="e-icon">{{ t('planner.ayuda.emojiPropioOpcional') }}</label>
             <input class="in" id="e-icon" maxlength="8" [value]="iconText(e.icon)" (change)="store.setInfo(e.id, { icon: $any($event.target).value })"></div>
-          <div><label class="mini" for="e-name">Título</label>
+          <div><label class="mini" for="e-name">{{ t('planner.ayuda.titulo') }}</label>
             <input class="in" id="e-name" maxlength="60" [value]="e.name" (change)="store.setInfo(e.id, { name: $any($event.target).value })"></div>
         </div>
-        <label class="mini" for="e-sum">Descripción corta</label>
+        <label class="mini" for="e-sum">{{ t('planner.ayuda.descripcionCorta') }}</label>
         <input class="in" id="e-sum" maxlength="300" [value]="e.summary" (change)="store.setInfo(e.id, { summary: $any($event.target).value })">
       </div>
 
       <label class="chk">
         <input type="checkbox" [checked]="e.inPlan" (change)="store.setInPlan(e.id, $any($event.target).checked)">
-        <span>Forma parte de mi plan (se revisa en la fase 3 de Preparación)</span>
+        <span>{{ t('planner.texto.formaParteDeMi') }}</span>
       </label>
 
-      <h2>Salir de casa</h2>
+      <h2>{{ t('prep.etiqueta.salirDeCasa') }}</h2>
       <div class="card">
         <label class="chk">
           <input type="checkbox" [checked]="e.leaveNeeded" (change)="store.setLeave(e.id, { needed: $any($event.target).checked })">
-          <span>En esta emergencia puede hacer falta salir de casa</span>
+          <span>{{ t('planner.texto.enEstaEmergenciaPuede') }}</span>
         </label>
-        <label class="mini" for="e-leave">Qué hacer respecto a salir</label>
+        <label class="mini" for="e-leave">{{ t('planner.ayuda.queHacerRespectoA') }}</label>
         <textarea class="in area" id="e-leave" rows="3" maxlength="1000" [value]="e.leave"
           (change)="store.setLeave(e.id, { text: $any($event.target).value })"></textarea>
-        <label class="mini" for="e-kit">Kit que te llevas al salir</label>
+        <label class="mini" for="e-kit">{{ t('planner.ayuda.kitQueTeLlevas') }}</label>
         <select class="in" id="e-kit" (change)="store.setLeave(e.id, { kit: $any($event.target).value || null })">
-          <option value="" [selected]="!e.kit">— Ninguno —</option>
+          <option value="" [selected]="!e.kit">{{ t('planner.opcion.ninguno') }}</option>
           @for (k of kits(); track k.id) { <option [value]="k.id" [selected]="k.id === e.kit">{{ k.label }}</option> }
         </select>
         @if (e.leaveNeeded && !e.kit) {
-          <p class="ojo">Si hay que salir de casa, la emergencia no se puede dar por completada en Preparación hasta que elijas un kit.</p>
+          <p class="ojo">{{ t('planner.texto.siHayQueSalir') }}</p>
         }
         <label class="chk">
           <input type="checkbox" [checked]="e.leaveNotify" (change)="store.setLeave(e.id, { notify: $any($event.target).checked })">
-          <span>Proponer avisar a la familia al elegir el punto de encuentro</span>
+          <span>{{ t('planner.texto.proponerAvisarALa') }}</span>
         </label>
         @if (e.leaveNotify) {
-          <label class="mini" for="e-lmsg">Mensaje (vacío = el predeterminado de Avisos)</label>
+          <label class="mini" for="e-lmsg">{{ t('planner.ayuda.mensajeVacioElPredeterminado') }}</label>
           <textarea class="in area" id="e-lmsg" rows="2" maxlength="400" [value]="e.leaveMessage" placeholder="Soy {nombre}, voy al punto de encuentro: {punto}."
             (change)="store.setLeave(e.id, { message: $any($event.target).value })"></textarea>
         }
       </div>
 
-      <h2>Puntos de encuentro</h2>
+      <h2>{{ t('prep.titulo.puntosDeEncuentro') }}</h2>
       <div class="card">
         @for (p of pointsAll(); track p.id) {
           <label class="chk">
@@ -74,137 +75,137 @@ type Kind = 'alerta' | 'emergencia';
             <span><b>{{ p.name }}</b>@if (p.notes) { <br><span class="mini">{{ p.notes }}</span> }</span>
           </label>
         } @empty {
-          <p class="mini">Aún no has definido puntos de encuentro. Créalos en Hoy › Preparación › Fase 1.</p>
+          <p class="mini">{{ t('planner.ayuda.aunNoHasDefinido') }}</p>
         }
-        @if (pointsAll().length) { <p class="mini">Los marcados se proponen primero al decidir a dónde ir; el resto también estarán disponibles.</p> }
+        @if (pointsAll().length) { <p class="mini">{{ t('planner.ayuda.losMarcadosSeProponen') }}</p> }
       </div>
 
-      <h2>Fases</h2>
-      <p class="muted">Define cuántas fases tiene, cuándo empieza cada una y qué hacer. En Hoy solo se siguen los pasos.</p>
-      <div class="steps" role="tablist" aria-label="Tipo de fases">
-        <button role="tab" [class.on]="kind() === 'alerta'" [attr.aria-selected]="kind() === 'alerta'" (click)="kind.set('alerta')">Fases de Alerta ({{ e.alerta.length }})</button>
-        <button role="tab" [class.on]="kind() === 'emergencia'" [attr.aria-selected]="kind() === 'emergencia'" (click)="kind.set('emergencia')">Fases de Emergencia ({{ e.emergencia.length }})</button>
+      <h2>{{ t('prep.etiqueta.fases') }}</h2>
+      <p class="muted">{{ t('planner.texto.defineCuantasFasesTiene') }}</p>
+      <div class="steps" role="tablist" [attr.aria-label]="t('planner.aria.tipoDeFases')">
+        <button role="tab" [class.on]="kind() === 'alerta'" [attr.aria-selected]="kind() === 'alerta'" (click)="kind.set('alerta')">{{ t('planner.boton.fasesDeAlerta', { p0: e.alerta.length }) }}</button>
+        <button role="tab" [class.on]="kind() === 'emergencia'" [attr.aria-selected]="kind() === 'emergencia'" (click)="kind.set('emergencia')">{{ t('planner.boton.fasesDeEmergencia', { p0: e.emergencia.length }) }}</button>
       </div>
-      <p class="mini">{{ kind() === 'alerta' ? 'Alerta: hay un aviso o riesgo próximo y aún no ha ocurrido.' : 'Emergencia: está ocurriendo. Ordena las fases en el tiempo.' }}</p>
+      <p class="mini">{{ kind() === 'alerta' ? t('planner.texto.alertaHayUnAviso') : t('planner.texto.emergenciaEstaOcurriendoOrdena') }}</p>
 
       @for (p of phases(); track p.id; let i = $index; let last = $last) {
         <div class="card">
           <div class="row sb">
-            <b>Fase {{ i + 1 }}</b>
+            <b>{{ t('prep.etiqueta.fase', { p0: i + 1 }) }}</b>
             <span class="row">
-              <button class="btn ghost small" [disabled]="i === 0" (click)="move(i, -1)" aria-label="Subir fase">↑</button>
-              <button class="btn ghost small" [disabled]="last" (click)="move(i, 1)" aria-label="Bajar fase">↓</button>
+              <button class="btn ghost small" [disabled]="i === 0" (click)="move(i, -1)" [attr.aria-label]="t('planner.aria.subirFase')">↑</button>
+              <button class="btn ghost small" [disabled]="last" (click)="move(i, 1)" [attr.aria-label]="t('planner.aria.bajarFase')">↓</button>
             </span>
           </div>
-          <label class="mini" [for]="'n' + p.id">Nombre</label>
+          <label class="mini" [for]="'n' + p.id">{{ t('planner.ayuda.nombre') }}</label>
           <input class="in" [id]="'n' + p.id" maxlength="60" [value]="p.name" (change)="patch(i, { name: $any($event.target).value })">
-          <label class="mini" [for]="'w' + p.id">Cuándo empieza</label>
-          <input class="in" [id]="'w' + p.id" maxlength="300" [value]="p.when" placeholder="p. ej. Cuando se va la luz" (change)="patch(i, { when: $any($event.target).value })">
-          <label class="mini" [for]="'o' + p.id">Qué tener en cuenta</label>
+          <label class="mini" [for]="'w' + p.id">{{ t('planner.ayuda.cuandoEmpieza') }}</label>
+          <input class="in" [id]="'w' + p.id" maxlength="300" [value]="p.when" [placeholder]="t('planner.campo.pEjCuandoSe')" (change)="patch(i, { when: $any($event.target).value })">
+          <label class="mini" [for]="'o' + p.id">{{ t('planner.ayuda.queTenerEnCuenta') }}</label>
           <textarea class="in area" [id]="'o' + p.id" rows="2" maxlength="1000" [value]="p.notes" (change)="patch(i, { notes: $any($event.target).value })"></textarea>
-          <label class="mini" [for]="'s' + p.id">Pasos (uno por línea)</label>
+          <label class="mini" [for]="'s' + p.id">{{ t('planner.ayuda.pasosUnoPorLinea') }}</label>
           <textarea class="in area" [id]="'s' + p.id" rows="5" [value]="p.steps.join('\\n')" (change)="patch(i, { steps: lines($any($event.target).value) })"></textarea>
           <label class="chk">
             <input type="checkbox" [checked]="p.notify" (change)="patch(i, { notify: $any($event.target).checked })">
-            <span>Proponer avisar a la familia al llegar a esta fase</span>
+            <span>{{ t('planner.texto.proponerAvisarALa2') }}</span>
           </label>
           @if (p.notify) {
-            <label class="mini" [for]="'m' + p.id">Mensaje (vacío = el predeterminado de Avisos)</label>
+            <label class="mini" [for]="'m' + p.id">{{ t('planner.ayuda.mensajeVacioElPredeterminado') }}</label>
             <textarea class="in area" [id]="'m' + p.id" rows="2" maxlength="400" [value]="p.message" placeholder="p. ej. Soy {nombre}, he activado el modo {modo} de la emergencia {emergencia}."
               (change)="patch(i, { message: $any($event.target).value })"></textarea>
           }
-          <button class="btn ghost small mt danger" (click)="remove(i)">Quitar fase</button>
+          <button class="btn ghost small mt danger" (click)="remove(i)">{{ t('planner.boton.quitarFase') }}</button>
         </div>
       } @empty {
-        <div class="card"><p class="muted">No hay fases de {{ kind() === 'alerta' ? 'alerta' : 'emergencia' }}. Añade la primera.</p></div>
+        <div class="card"><p class="muted">{{ t('planner.texto.noHayFasesDe', { p0: kind() === 'alerta' ? 'alerta' : 'emergencia' }) }}</p></div>
       }
-      <button class="btn ghost" (click)="add()">+ Añadir fase</button>
+      <button class="btn ghost" (click)="add()">{{ t('planner.boton.anadirFase') }}</button>
 
-      <h2>Material específico de esta emergencia</h2>
+      <h2>{{ t('planner.subtitulo.materialEspecificoDeEsta') }}</h2>
       <div class="card">
-        <label class="mini" for="e-mat">Uno por línea (lo que necesitas aparte del material común)</label>
+        <label class="mini" for="e-mat">{{ t('planner.ayuda.unoPorLineaLo') }}</label>
         <textarea class="in area" id="e-mat" rows="4" [value]="e.material.join('\\n')" (change)="store.setMaterial(e.id, lines($any($event.target).value))"></textarea>
       </div>
 
       @if (!e.custom && e.edited) {
-        <button class="btn ghost danger mt" (click)="restore(e)">Restaurar valores por defecto</button>
+        <button class="btn ghost danger mt" (click)="restore(e)">{{ t('planner.boton.restaurarValoresPorDefecto') }}</button>
       }
-      <button class="btn ghost danger mt" (click)="removeEmergency(e)">Eliminar esta emergencia</button>
+      <button class="btn ghost danger mt" (click)="removeEmergency(e)">{{ t('planner.boton.eliminarEstaEmergencia') }}</button>
     } @else if (ui.planKit(); as kid) {
-      <div class="crumb"><button class="btn ghost small" (click)="ui.planKit.set(null)">← Atrás</button>
-        <span class="muted">Planificar › Kits › {{ kitName(kid) }}</span></div>
+      <div class="crumb"><button class="btn ghost small" (click)="ui.planKit.set(null)">{{ t('prep.boton.atras') }}</button>
+        <span class="muted">{{ t('planner.texto.planificarKits', { p0: kitName(kid) }) }}</span></div>
       @if (ownKit(kid); as k) {
         <div class="card">
           <div class="grid">
-            <div><label class="mini" for="k-icon">Emoji propio (opcional)</label>
+            <div><label class="mini" for="k-icon">{{ t('planner.ayuda.emojiPropioOpcional') }}</label>
               <input class="in" id="k-icon" maxlength="8" [value]="iconText(k.icon)" (change)="store.updateKit(k.id, { icon: $any($event.target).value })"></div>
-            <div><label class="mini" for="k-name">Nombre</label>
+            <div><label class="mini" for="k-name">{{ t('planner.ayuda.nombre') }}</label>
               <input class="in" id="k-name" maxlength="60" [value]="k.name" (change)="store.updateKit(k.id, { name: $any($event.target).value })"></div>
           </div>
         </div>
       }
       <app-kits />
     } @else {
-      <h1>Planificar</h1>
-      <div class="steps" role="tablist" aria-label="Qué planificar">
-        <button role="tab" [class.on]="ui.planTab() === 'emergencias'" [attr.aria-selected]="ui.planTab() === 'emergencias'" (click)="ui.planTab.set('emergencias')"><app-ic name="siren" [size]="16" /> Emergencias</button>
-        <button role="tab" [class.on]="ui.planTab() === 'kits'" [attr.aria-selected]="ui.planTab() === 'kits'" (click)="ui.planTab.set('kits')"><app-ic name="briefcase" [size]="16" /> Kits</button>
-        <button role="tab" [class.on]="ui.planTab() === 'avisos'" [attr.aria-selected]="ui.planTab() === 'avisos'" (click)="ui.planTab.set('avisos')"><app-ic name="message" [size]="16" /> Avisos</button>
+      <h1>{{ t('app.nav.plan') }}</h1>
+      <div class="steps" role="tablist" [attr.aria-label]="t('planner.aria.quePlanificar')">
+        <button role="tab" [class.on]="ui.planTab() === 'emergencias'" [attr.aria-selected]="ui.planTab() === 'emergencias'" (click)="ui.planTab.set('emergencias')"><app-ic name="siren" [size]="16" /> {{ t('planner.boton.emergencias') }}</button>
+        <button role="tab" [class.on]="ui.planTab() === 'kits'" [attr.aria-selected]="ui.planTab() === 'kits'" (click)="ui.planTab.set('kits')"><app-ic name="briefcase" [size]="16" /> {{ t('planner.boton.kits') }}</button>
+        <button role="tab" [class.on]="ui.planTab() === 'avisos'" [attr.aria-selected]="ui.planTab() === 'avisos'" (click)="ui.planTab.set('avisos')"><app-ic name="message" [size]="16" /> {{ t('planner.boton.avisos') }}</button>
       </div>
 
       @if (ui.planTab() === 'emergencias') {
-        <p class="muted">Decide qué emergencias cubre tu plan y cómo es cada una. Lo que definas es lo que seguirás en Hoy.</p>
+        <p class="muted">{{ t('planner.texto.decideQueEmergenciasCubre') }}</p>
 
-        <h2>Mi plan</h2>
+        <h2>{{ t('planner.subtitulo.miPlan') }}</h2>
         <div class="rows">
           @for (e of mine(); track e.id) {
             <div class="item">
               <button class="r go" (click)="ui.planning.set(e.id)">
                 <span class="e"><app-ic [name]="e.icon" /></span>
-                <span class="tx">{{ e.name }}<small>{{ e.alerta.length }} de alerta · {{ e.emergencia.length }} de emergencia</small></span>
-                @if (e.custom || e.edited) { <span class="chip w">{{ e.custom ? 'Propia' : 'Personalizada' }}</span> }
+                <span class="tx">{{ e.name }}<small>{{ t('prep.ayuda.deAlertaDeEmergencia', { p0: e.alerta.length, p1: e.emergencia.length }) }}</small></span>
+                @if (e.custom || e.edited) { <span class="chip w">{{ e.custom ? t('planner.texto.propia') : t('planner.texto.personalizada') }}</span> }
               </button>
               <div class="acts">
-                <button class="ib" title="Quitar del plan" (click)="store.setInPlan(e.id, false)"><app-ic name="minus" /><span class="lbl">Quitar del plan</span></button>
-                <button class="ib danger" title="Eliminar" (click)="removeEmergency(e)"><app-ic name="trash" /><span class="lbl">Eliminar</span></button>
+                <button class="ib" [attr.title]="t('planner.pista.quitarDelPlan')" (click)="store.setInPlan(e.id, false)"><app-ic name="minus" /><span class="lbl">{{ t('planner.pista.quitarDelPlan') }}</span></button>
+                <button class="ib danger" [attr.title]="t('comun.acciones.eliminar')" (click)="removeEmergency(e)"><app-ic name="trash" /><span class="lbl">{{ t('comun.acciones.eliminar') }}</span></button>
               </div>
             </div>
           } @empty {
-            <p class="muted pad">Tu plan está vacío. Añade emergencias de la lista de abajo o crea una nueva.</p>
+            <p class="muted pad">{{ t('planner.texto.tuPlanEstaVacio') }}</p>
           }
         </div>
 
         @if (creating()) {
           <div class="card">
-            <b>Nueva emergencia</b>
+            <b>{{ t('planner.etiqueta.nuevaEmergencia') }}</b>
             <div class="grid mt">
-              <div><label class="mini" for="n-icon">Icono (un emoji)</label>
-                <input class="in" id="n-icon" #icon maxlength="8" placeholder="Emoji (opcional)"></div>
-              <div><label class="mini" for="n-name">Título</label>
-                <input class="in" id="n-name" #name maxlength="60" placeholder="p. ej. Plaga de insectos"></div>
+              <div><label class="mini" for="n-icon">{{ t('planner.ayuda.iconoUnEmoji') }}</label>
+                <input class="in" id="n-icon" #icon maxlength="8" [placeholder]="t('planner.campo.emojiOpcional')"></div>
+              <div><label class="mini" for="n-name">{{ t('planner.ayuda.titulo') }}</label>
+                <input class="in" id="n-name" #name maxlength="60" [placeholder]="t('planner.campo.pEjPlagaDe')"></div>
             </div>
-            <p class="mini">Tendrá una fase de alerta y una de emergencia que podrás cambiar después.</p>
+            <p class="mini">{{ t('planner.ayuda.tendraUnaFaseDe') }}</p>
             <div class="grid">
-              <button class="btn ghost" (click)="creating.set(false)">Cancelar</button>
-              <button class="btn" (click)="create(icon.value, name.value)">Crear</button>
+              <button class="btn ghost" (click)="creating.set(false)">{{ t('comun.acciones.cancelar') }}</button>
+              <button class="btn" (click)="create(icon.value, name.value)">{{ t('comun.acciones.crear') }}</button>
             </div>
           </div>
         } @else {
-          <button class="btn mt" (click)="creating.set(true)">+ Nueva emergencia</button>
+          <button class="btn mt" (click)="creating.set(true)">{{ t('planner.boton.nuevaEmergencia') }}</button>
         }
 
         @if (others().length) {
-          <h2>Otras emergencias disponibles</h2>
+          <h2>{{ t('planner.subtitulo.otrasEmergenciasDisponibles') }}</h2>
           <div class="rows">
             @for (e of others(); track e.id) {
               <div class="item">
                 <button class="r go" (click)="ui.planning.set(e.id)">
                   <span class="e"><app-ic [name]="e.icon" /></span><span class="tx">{{ e.name }}<small>{{ e.summary }}</small></span>
-                  @if (e.custom || e.edited) { <span class="chip w">{{ e.custom ? 'Propia' : 'Personalizada' }}</span> }
+                  @if (e.custom || e.edited) { <span class="chip w">{{ e.custom ? t('planner.texto.propia') : t('planner.texto.personalizada') }}</span> }
                 </button>
                 <div class="acts">
-                  <button class="ib" title="Añadir al plan" (click)="store.setInPlan(e.id, true)"><app-ic name="plus" /><span class="lbl">Añadir al plan</span></button>
-                  <button class="ib danger" title="Eliminar" (click)="removeEmergency(e)"><app-ic name="trash" /><span class="lbl">Eliminar</span></button>
+                  <button class="ib" [attr.title]="t('planner.pista.anadirAlPlan')" (click)="store.setInPlan(e.id, true)"><app-ic name="plus" /><span class="lbl">{{ t('planner.pista.anadirAlPlan') }}</span></button>
+                  <button class="ib danger" [attr.title]="t('comun.acciones.eliminar')" (click)="removeEmergency(e)"><app-ic name="trash" /><span class="lbl">{{ t('comun.acciones.eliminar') }}</span></button>
                 </div>
               </div>
             }
@@ -212,26 +213,26 @@ type Kind = 'alerta' | 'emergencia';
         }
 
         @if (removed().length) {
-          <h2>Eliminadas</h2>
+          <h2>{{ t('planner.subtitulo.eliminadas') }}</h2>
           <div class="rows">
-            @for (t of removed(); track t.id) {
-              <div class="r"><span class="e"><app-ic [name]="t.icon" /></span><span class="tx">{{ t.name }}</span>
-                <button class="btn ghost small" (click)="store.restoreEmergency(t.id)">Restaurar</button></div>
+            @for (rem of removed(); track rem.id) {
+              <div class="r"><span class="e"><app-ic [name]="rem.icon" /></span><span class="tx">{{ rem.name }}</span>
+                <button class="btn ghost small" (click)="store.restoreEmergency(rem.id)">{{ t('planner.boton.restaurar') }}</button></div>
             }
           </div>
         }
       } @else if (ui.planTab() === 'kits') {
-        <p class="muted">Los kits que tengas aquí podrás elegirlos en cada emergencia como el que te llevas al salir de casa.</p>
+        <p class="muted">{{ t('planner.texto.losKitsQueTengas') }}</p>
         <div class="rows">
           @for (k of kits(); track k.id) {
             <div class="item">
               <button class="r go" (click)="openKit(k.id)">
                 <span class="e"><app-ic [name]="k.icon" /></span>
-                <span class="tx">{{ k.label }}<small>{{ count(k.id) }} elementos · usado en {{ usedBy(k.id) }} emergencia(s)</small></span>
-                @if (k.custom) { <span class="chip w">Propio</span> }
+                <span class="tx">{{ k.label }}<small>{{ t('planner.ayuda.elementosUsadoEnEmergencia', { p0: count(k.id), p1: usedBy(k.id) }) }}</small></span>
+                @if (k.custom) { <span class="chip w">{{ t('planner.texto.propio') }}</span> }
               </button>
               @if (k.custom) {
-                <div class="acts"><button class="ib danger" title="Eliminar" (click)="removeKit(k.id, k.label)"><app-ic name="trash" /><span class="lbl">Eliminar</span></button></div>
+                <div class="acts"><button class="ib danger" [attr.title]="t('comun.acciones.eliminar')" (click)="removeKit(k.id, k.label)"><app-ic name="trash" /><span class="lbl">{{ t('comun.acciones.eliminar') }}</span></button></div>
               }
             </div>
           }
@@ -239,30 +240,30 @@ type Kind = 'alerta' | 'emergencia';
 
         @if (creatingKit()) {
           <div class="card">
-            <b>Nuevo kit</b>
+            <b>{{ t('planner.etiqueta.nuevoKit') }}</b>
             <div class="grid mt">
-              <div><label class="mini" for="nk-icon">Icono (un emoji)</label>
-                <input class="in" id="nk-icon" #kicon maxlength="8" placeholder="Emoji (opcional)"></div>
-              <div><label class="mini" for="nk-name">Nombre</label>
-                <input class="in" id="nk-name" #kname maxlength="60" placeholder="p. ej. Kit del coche"></div>
+              <div><label class="mini" for="nk-icon">{{ t('planner.ayuda.iconoUnEmoji') }}</label>
+                <input class="in" id="nk-icon" #kicon maxlength="8" [placeholder]="t('planner.campo.emojiOpcional')"></div>
+              <div><label class="mini" for="nk-name">{{ t('planner.ayuda.nombre') }}</label>
+                <input class="in" id="nk-name" #kname maxlength="60" [placeholder]="t('planner.campo.pEjKitDel')"></div>
             </div>
-            <label class="mini" for="nk-base">Parte de la plantilla</label>
+            <label class="mini" for="nk-base">{{ t('planner.ayuda.parteDeLaPlantilla') }}</label>
             <select class="in" id="nk-base" #kbase>
               @for (b of bases; track b.id) { <option [value]="b.id">{{ b.label }}</option> }
             </select>
-            <p class="mini">Después puedes cambiar cantidades, ocultar y añadir elementos.</p>
+            <p class="mini">{{ t('planner.ayuda.despuesPuedesCambiarCantidades') }}</p>
             <div class="grid mt">
-              <button class="btn ghost" (click)="creatingKit.set(false)">Cancelar</button>
-              <button class="btn" (click)="createKit(kicon.value, kname.value, kbase.value)">Crear</button>
+              <button class="btn ghost" (click)="creatingKit.set(false)">{{ t('comun.acciones.cancelar') }}</button>
+              <button class="btn" (click)="createKit(kicon.value, kname.value, kbase.value)">{{ t('comun.acciones.crear') }}</button>
             </div>
           </div>
         } @else {
-          <button class="btn mt" (click)="creatingKit.set(true)">+ Nuevo kit</button>
+          <button class="btn mt" (click)="creatingKit.set(true)">{{ t('planner.boton.nuevoKit') }}</button>
         }
       } @else {
-        <p class="muted">Mensajes que se proponen para avisar a la familia. Se escriben aquí y se envían desde Hoy con el menú de compartir de tu móvil (WhatsApp, Telegram, SMS…). Tu nombre se pone en Hoy › Preparación › Fase 1.</p>
+        <p class="muted">{{ t('planner.texto.mensajesQueSeProponen') }}</p>
         <div class="card">
-          <b>Marcadores que se rellenan solos</b>
+          <b>{{ t('planner.etiqueta.marcadoresQueSeRellenan') }}</b>
           <p class="mini">@for (m of placeholders; track m.key) { <span class="chip">{{ m.key }}</span> {{ m.hint }}{{ $last ? '' : ' · ' }} }</p>
         </div>
         @for (n of noticeDefs; track n.key) {
@@ -271,16 +272,17 @@ type Kind = 'alerta' | 'emergencia';
             <p class="mini">{{ n.hint }}</p>
             <textarea class="in area" [id]="'nt-' + n.key" rows="2" maxlength="400" [value]="store.state().notices[n.key]"
               (change)="setNotice(n.key, $any($event.target).value)"></textarea>
-            <p class="mini">Vista previa: «{{ preview(n.key) }}»</p>
+            <p class="mini">{{ t('planner.ayuda.vistaPrevia', { p0: preview(n.key) }) }}</p>
           </div>
         }
-        <button class="btn ghost" (click)="store.resetNotices()">Restaurar mensajes predeterminados</button>
-        <p class="mini">Cada fase y cada emergencia puede proponer o no el aviso, y tener su propio mensaje: se configura al editarla.</p>
+        <button class="btn ghost" (click)="store.resetNotices()">{{ t('planner.boton.restaurarMensajesPredeterminados') }}</button>
+        <p class="mini">{{ t('planner.ayuda.cadaFaseYCada') }}</p>
       }
     }
   `,
 })
 export class PlannerScreen {
+  protected readonly t = t;
   protected readonly store = inject(Store);
   protected readonly ui = inject(Ui);
   private readonly dialogs = inject(Dialogs);
@@ -290,9 +292,9 @@ export class PlannerScreen {
   protected readonly bases = KIT_TYPES;
   protected readonly placeholders = PLACEHOLDERS;
   protected readonly noticeDefs: { key: 'activar' | 'fase' | 'punto'; title: string; hint: string }[] = [
-    { key: 'activar', title: 'Al activar un modo', hint: 'Cuando activas Alerta o Emergencia de una emergencia (primera fase).' },
-    { key: 'fase', title: 'Al llegar a una fase', hint: 'Cuando pasas a otra fase de la emergencia.' },
-    { key: 'punto', title: 'Al elegir el punto de encuentro', hint: 'Cuando decides a qué punto de encuentro vas.' },
+    { key: 'activar', title: t('planner.titulo.alActivarUnModo'), hint: t('planner.ayuda.cuandoActivasAlertaO') },
+    { key: 'fase', title: t('planner.titulo.alLlegarAUna'), hint: t('planner.ayuda.cuandoPasasAOtra') },
+    { key: 'punto', title: t('planner.titulo.alElegirElPunto'), hint: t('planner.ayuda.cuandoDecidesAQue') },
   ];
 
   protected setNotice(key: 'activar' | 'fase' | 'punto', value: string): void {
@@ -301,7 +303,7 @@ export class PlannerScreen {
 
   protected preview(key: 'activar' | 'fase' | 'punto'): string {
     return renderNotice(this.store.state().notices[key] || DEFAULT_NOTICES[key], {
-      nombre: this.store.state().me.trim() || 'Ana', modo: 'Emergencia', emergencia: 'Apagón', fase: 'Primeras horas', punto: 'Portal (Calle ficticia 1)',
+      nombre: this.store.state().me.trim() || t('planner.texto.ana'), modo: t('app.modo.emergencia.nombre'), emergencia: t('planner.texto.apagon'), fase: t('planner.texto.primerasHoras'), punto: t('planner.texto.portalCalleFicticia1'),
     });
   }
 
@@ -358,17 +360,17 @@ export class PlannerScreen {
   }
 
   protected async restore(e: Emergency): Promise<void> {
-    if (await this.dialogs.confirm('Restaurar emergencia', `Se perderán tus cambios en «${e.name}».`, 'Restaurar valores')) {
+    if (await this.dialogs.confirm(t('planner.texto.restaurarEmergencia'), t('planner.mensaje.perderCambios', { p0: e.name }), t('planner.texto.restaurarValores'))) {
       this.store.resetEmergency(e.id);
-      this.dialogs.toast(`«${e.name}» restaurada.`);
+      this.dialogs.toast(t('planner.mensaje.restaurada', { p0: e.name }));
     }
   }
 
   protected async removeEmergency(e: Emergency): Promise<void> {
-    const msg = e.custom ? 'No se puede deshacer.' : 'Podrás restaurarla desde «Eliminadas».';
-    if (await this.dialogs.confirm('Eliminar emergencia', `«${e.name}». ${msg}`, 'Eliminar emergencia')) {
+    const msg = e.custom ? t('planner.texto.noSePuedeDeshacer') : t('planner.texto.podrasRestaurarlaDesdeEliminadas');
+    if (await this.dialogs.confirm(t('planner.texto.eliminarEmergencia'), t('planner.mensaje.eliminarEmergencia', { p0: e.name, p1: msg }), t('planner.texto.eliminarEmergencia'))) {
       this.store.deleteEmergency(e.id);
-      this.dialogs.toast(`«${e.name}» eliminada.`);
+      this.dialogs.toast(t('planner.mensaje.eliminada', { p0: e.name }));
       if (this.ui.planning() === e.id) this.close();
     }
   }
@@ -407,9 +409,9 @@ export class PlannerScreen {
   }
 
   protected async removeKit(id: string, label: string): Promise<void> {
-    if (await this.dialogs.confirm('Eliminar kit', `«${label}» se quitará de las emergencias que lo usan.`, 'Eliminar kit')) {
+    if (await this.dialogs.confirm(t('planner.texto.eliminarKit'), t('planner.mensaje.eliminarKit', { p0: label }), t('planner.texto.eliminarKit'))) {
       this.store.deleteKit(id);
-      this.dialogs.toast(`Kit «${label}» eliminado.`);
+      this.dialogs.toast(t('planner.mensaje.kitEliminado', { p0: label }));
     }
   }
 }

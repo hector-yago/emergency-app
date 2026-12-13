@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { t } from '../core/i18n';
 import { Ic } from '../core/ic';
 import { hhSummary } from '../core/content';
 import { kitBase, kitDays, kitItems, kitKey, kitList, kitProgress, qstep, visibleKit } from '../core/kit';
@@ -10,8 +11,8 @@ import { Ui } from '../core/ui';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [Ic],
   template: `
-    <h2>Kits</h2>
-    <div class="steps" aria-label="Tipo de kit">
+    <h2>{{ t('planner.boton.kits') }}</h2>
+    <div class="steps" [attr.aria-label]="t('kits.aria.tipoDeKit')">
       @for (k of types(); track k.id) {
         <button [class.on]="k.id === type()" (click)="store.setKitType(k.id)"><app-ic [name]="k.icon" [size]="16" /> {{ k.label }}</button>
       }
@@ -19,22 +20,22 @@ import { Ui } from '../core/ui';
 
     <div class="card">
       <div class="row sb">
-        <div><b>Hogar</b><div class="mini">{{ summary() }}</div></div>
-        <button class="btn small ghost" (click)="ui.openPrep(1, 'hogar')">Editar</button>
+        <div><b>{{ t('kits.etiqueta.hogar') }}</b><div class="mini">{{ summary() }}</div></div>
+        <button class="btn small ghost" (click)="ui.openPrep(1, 'hogar')">{{ t('comun.acciones.editar') }}</button>
       </div>
       <p class="mini">
-        @if (base() === 'bag') { Mochila ligera: solo lo imprescindible para una salida corta y asistida. }
-        @else { Autonomía de {{ days() }} días, calculada con tu hogar. }
+        @if (base() === 'bag') { {{ t('kits.ayuda.mochilaLigeraSoloLo') }} }
+        @else { {{ t('kits.ayuda.autonomiaDeDiasCalculada', { p0: days() }) }} }
       </p>
     </div>
 
-    <div class="row sb"><b>Tengo {{ progress().got }} de {{ progress().total }}</b><span class="mini">{{ progress().pct }} %</span></div>
+    <div class="row sb"><b>{{ t('kits.etiqueta.tengoDe', { p0: progress().got, p1: progress().total }) }}</b><span class="mini">{{ progress().pct }} %</span></div>
     <div class="bar"><i [style.width.%]="progress().pct"></i></div>
 
     <div class="row sb mt">
-      <b>Lista</b>
+      <b>{{ t('kits.etiqueta.lista') }}</b>
       <button class="btn small" [class.ghost]="!ui.editing()" (click)="ui.editing.set(!ui.editing())">
-        @if (ui.editing()) { <app-ic name="check" [size]="16" /> Terminar } @else { <app-ic name="edit" [size]="16" /> Personalizar }
+        @if (ui.editing()) { <app-ic name="check" [size]="16" /> {{ t('kits.boton.terminar') }} } @else { <app-ic name="edit" [size]="16" /> {{ t('kits.boton.personalizar') }} }
       </button>
     </div>
 
@@ -47,11 +48,11 @@ import { Ui } from '../core/ui';
           <span class="grow"><b>{{ i.n }}</b><br><span class="mini">{{ i.note }}</span></span>
           @if (ui.editing()) {
             <span class="stepper">
-              <button (click)="store.adjustQty(i.id, -step(i.u))" [attr.aria-label]="'Menos ' + i.n">−</button>
+              <button (click)="store.adjustQty(i.id, -step(i.u))" [attr.aria-label]="t('kits.aria.menos', { p0: i.n })">−</button>
               <b class="qty">{{ i.q }}</b>
-              <button (click)="store.adjustQty(i.id, step(i.u))" [attr.aria-label]="'Más ' + i.n">+</button>
+              <button (click)="store.adjustQty(i.id, step(i.u))" [attr.aria-label]="t('kits.aria.mas', { p0: i.n })">+</button>
             </span>
-            <button class="btn small ghost" [attr.aria-label]="i.custom ? 'Eliminar ' + i.n : 'No necesito ' + i.n"
+            <button class="btn small ghost" [attr.aria-label]="i.custom ? t('kits.aria.eliminar', { p0: i.n }) : t('kits.aria.noNecesito', { p0: i.n })"
               (click)="i.custom ? store.deleteCustom(i.id) : store.hideItem(i.id)"><app-ic name="trash" [size]="16" /></button>
           } @else {
             <span class="badge">{{ i.q }} {{ i.u }}</span>
@@ -62,24 +63,25 @@ import { Ui } from '../core/ui';
 
     @if (ui.editing()) {
       <div class="card">
-        <b><app-ic name="plus" [size]="16" /> Añadir elemento propio</b>
+        <b><app-ic name="plus" [size]="16" /> {{ t('kits.etiqueta.anadirElementoPropio') }}</b>
         <div class="grid mt">
-          <input class="in" #n placeholder="Nombre (p. ej. Gafas de repuesto)" maxlength="60" aria-label="Nombre">
-          <input class="in" #q type="number" min="1" value="1" aria-label="Cantidad">
+          <input class="in" #n [placeholder]="t('kits.campo.nombrePEjGafas')" maxlength="60" [attr.aria-label]="t('planner.ayuda.nombre')">
+          <input class="in" #q type="number" min="1" value="1" [attr.aria-label]="t('kits.aria.cantidad')">
         </div>
         <div class="grid mt">
-          <input class="in" #u value="uds" maxlength="10" aria-label="Unidad">
-          <button class="btn" (click)="add(n, q, u)">Añadir</button>
+          <input class="in" #u value="uds" maxlength="10" [attr.aria-label]="t('kits.aria.unidad')">
+          <button class="btn" (click)="add(n, q, u)">{{ t('prep.boton.anadir') }}</button>
         </div>
         @if (hiddenCount() > 0) {
-          <button class="btn ghost mt" (click)="store.restoreHidden()">Restaurar {{ hiddenCount() }} oculto{{ hiddenCount() > 1 ? 's' : '' }}</button>
+          <button class="btn ghost mt" (click)="store.restoreHidden()">{{ t('kits.boton.restaurarOculto', { p0: hiddenCount(), p1: hiddenCount() > 1 ? 's' : '' }) }}</button>
         }
-        <p class="mini">Los cambios se guardan en este dispositivo. «Restaurar» devuelve los elementos calculados.</p>
+        <p class="mini">{{ t('kits.ayuda.losCambiosSeGuardan') }}</p>
       </div>
     }
   `,
 })
 export class KitsScreen {
+  protected readonly t = t;
   protected readonly store = inject(Store);
   protected readonly ui = inject(Ui);
   protected readonly types = computed(() => kitList(this.store.state()));

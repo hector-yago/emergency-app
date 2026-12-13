@@ -98,7 +98,8 @@
       "marcarComoCompletado": "Marcar como completado",
       "completo": "Completo",
       "pendiente": "Pendiente",
-      "faltaKit": "Falta kit"
+      "faltaKit": "Falta kit",
+      "revisada": "Revisada"
     },
     "titulo": {
       "miHogar": "Mi hogar",
@@ -110,7 +111,9 @@
       "salidaAsistida": "Salida asistida",
       "datosPersonales": "Datos personales",
       "sanidadYSeguro": "Sanidad y seguro",
-      "contactosDeEmergencia": "Contactos de emergencia"
+      "contactosDeEmergencia": "Contactos de emergencia",
+      "salud": "Salud",
+      "otros": "Otros"
     },
     "aria": {
       "tipoDeVivienda": "Tipo de vivienda",
@@ -145,7 +148,8 @@
       "productosDeApoyo": "Productos de apoyo",
       "tarjetaSanitariaSeguroY": "Tarjeta sanitaria, seguro y médico de cabecera",
       "aQuienAvisarNombre": "A quién avisar (nombre y teléfono)",
-      "otrasNotasUtiles": "Otras notas útiles"
+      "otrasNotasUtiles": "Otras notas útiles",
+      "alergias": "Alergias"
     },
     "campo": {
       "comoTeLlamaTu": "Cómo te llama tu familia",
@@ -226,6 +230,151 @@
     "mensaje": {
       "avisarModo": "Avisar de que has activado el modo {p0}",
       "avisarFase": "Avisar de la fase «{p0}»"
+    }
+  },
+  "planner": {
+    "texto": {
+      "planificar": "Planificar › {p0}",
+      "formaParteDeMi": "Forma parte de mi plan (se revisa en la fase 3 de Preparación)",
+      "enEstaEmergenciaPuede": "En esta emergencia puede hacer falta salir de casa",
+      "siHayQueSalir": "Si hay que salir de casa, la emergencia no se puede dar por completada en Preparación hasta que elijas un kit.",
+      "proponerAvisarALa": "Proponer avisar a la familia al elegir el punto de encuentro",
+      "defineCuantasFasesTiene": "Define cuántas fases tiene, cuándo empieza cada una y qué hacer. En Hoy solo se siguen los pasos.",
+      "proponerAvisarALa2": "Proponer avisar a la familia al llegar a esta fase",
+      "noHayFasesDe": "No hay fases de {p0}. Añade la primera.",
+      "planificarKits": "Planificar › Kits › {p0}",
+      "decideQueEmergenciasCubre": "Decide qué emergencias cubre tu plan y cómo es cada una. Lo que definas es lo que seguirás en Hoy.",
+      "tuPlanEstaVacio": "Tu plan está vacío. Añade emergencias de la lista de abajo o crea una nueva.",
+      "losKitsQueTengas": "Los kits que tengas aquí podrás elegirlos en cada emergencia como el que te llevas al salir de casa.",
+      "propio": "Propio",
+      "mensajesQueSeProponen": "Mensajes que se proponen para avisar a la familia. Se escriben aquí y se envían desde Hoy con el menú de compartir de tu móvil (WhatsApp, Telegram, SMS…). Tu nombre se pone en Hoy › Preparación › Fase 1.",
+      "alertaHayUnAviso": "Alerta: hay un aviso o riesgo próximo y aún no ha ocurrido.",
+      "emergenciaEstaOcurriendoOrdena": "Emergencia: está ocurriendo. Ordena las fases en el tiempo.",
+      "propia": "Propia",
+      "personalizada": "Personalizada",
+      "apagon": "Apagón",
+      "primerasHoras": "Primeras horas",
+      "portalCalleFicticia1": "Portal (Calle ficticia 1)",
+      "restaurarEmergencia": "Restaurar emergencia",
+      "restaurarValores": "Restaurar valores",
+      "noSePuedeDeshacer": "No se puede deshacer.",
+      "podrasRestaurarlaDesdeEliminadas": "Podrás restaurarla desde «Eliminadas».",
+      "eliminarEmergencia": "Eliminar emergencia",
+      "eliminarKit": "Eliminar kit",
+      "ana": "Ana"
+    },
+    "ayuda": {
+      "emojiPropioOpcional": "Emoji propio (opcional)",
+      "titulo": "Título",
+      "descripcionCorta": "Descripción corta",
+      "queHacerRespectoA": "Qué hacer respecto a salir",
+      "kitQueTeLlevas": "Kit que te llevas al salir",
+      "mensajeVacioElPredeterminado": "Mensaje (vacío = el predeterminado de Avisos)",
+      "aunNoHasDefinido": "Aún no has definido puntos de encuentro. Créalos en Hoy › Preparación › Fase 1.",
+      "losMarcadosSeProponen": "Los marcados se proponen primero al decidir a dónde ir; el resto también estarán disponibles.",
+      "nombre": "Nombre",
+      "cuandoEmpieza": "Cuándo empieza",
+      "queTenerEnCuenta": "Qué tener en cuenta",
+      "pasosUnoPorLinea": "Pasos (uno por línea)",
+      "unoPorLineaLo": "Uno por línea (lo que necesitas aparte del material común)",
+      "iconoUnEmoji": "Icono (un emoji)",
+      "tendraUnaFaseDe": "Tendrá una fase de alerta y una de emergencia que podrás cambiar después.",
+      "elementosUsadoEnEmergencia": "{p0} elementos · usado en {p1} emergencia(s)",
+      "parteDeLaPlantilla": "Parte de la plantilla",
+      "despuesPuedesCambiarCantidades": "Después puedes cambiar cantidades, ocultar y añadir elementos.",
+      "vistaPrevia": "Vista previa: «{p0}»",
+      "cadaFaseYCada": "Cada fase y cada emergencia puede proponer o no el aviso, y tener su propio mensaje: se configura al editarla.",
+      "cuandoActivasAlertaO": "Cuando activas Alerta o Emergencia de una emergencia (primera fase).",
+      "cuandoPasasAOtra": "Cuando pasas a otra fase de la emergencia.",
+      "cuandoDecidesAQue": "Cuando decides a qué punto de encuentro vas."
+    },
+    "opcion": {
+      "ninguno": "— Ninguno —"
+    },
+    "aria": {
+      "tipoDeFases": "Tipo de fases",
+      "subirFase": "Subir fase",
+      "bajarFase": "Bajar fase",
+      "quePlanificar": "Qué planificar"
+    },
+    "boton": {
+      "fasesDeAlerta": "Fases de Alerta ({p0})",
+      "fasesDeEmergencia": "Fases de Emergencia ({p0})",
+      "quitarFase": "Quitar fase",
+      "anadirFase": "+ Añadir fase",
+      "restaurarValoresPorDefecto": "Restaurar valores por defecto",
+      "eliminarEstaEmergencia": "Eliminar esta emergencia",
+      "emergencias": "Emergencias",
+      "kits": "Kits",
+      "avisos": "Avisos",
+      "nuevaEmergencia": "+ Nueva emergencia",
+      "restaurar": "Restaurar",
+      "nuevoKit": "+ Nuevo kit",
+      "restaurarMensajesPredeterminados": "Restaurar mensajes predeterminados"
+    },
+    "campo": {
+      "pEjCuandoSe": "p. ej. Cuando se va la luz",
+      "emojiOpcional": "Emoji (opcional)",
+      "pEjPlagaDe": "p. ej. Plaga de insectos",
+      "pEjKitDel": "p. ej. Kit del coche"
+    },
+    "subtitulo": {
+      "materialEspecificoDeEsta": "Material específico de esta emergencia",
+      "miPlan": "Mi plan",
+      "otrasEmergenciasDisponibles": "Otras emergencias disponibles",
+      "eliminadas": "Eliminadas"
+    },
+    "pista": {
+      "quitarDelPlan": "Quitar del plan",
+      "anadirAlPlan": "Añadir al plan"
+    },
+    "etiqueta": {
+      "nuevaEmergencia": "Nueva emergencia",
+      "nuevoKit": "Nuevo kit",
+      "marcadoresQueSeRellenan": "Marcadores que se rellenan solos"
+    },
+    "titulo": {
+      "alActivarUnModo": "Al activar un modo",
+      "alLlegarAUna": "Al llegar a una fase",
+      "alElegirElPunto": "Al elegir el punto de encuentro"
+    },
+    "mensaje": {
+      "perderCambios": "Se perderán tus cambios en «{p0}».",
+      "restaurada": "«{p0}» restaurada.",
+      "eliminarEmergencia": "«{p0}». {p1}",
+      "eliminada": "«{p0}» eliminada.",
+      "eliminarKit": "«{p0}» se quitará de las emergencias que lo usan.",
+      "kitEliminado": "Kit «{p0}» eliminado."
+    }
+  },
+  "kits": {
+    "aria": {
+      "tipoDeKit": "Tipo de kit",
+      "cantidad": "Cantidad",
+      "unidad": "Unidad",
+      "menos": "Menos {p0}",
+      "mas": "Más {p0}",
+      "eliminar": "Eliminar {p0}",
+      "noNecesito": "No necesito {p0}"
+    },
+    "etiqueta": {
+      "hogar": "Hogar",
+      "tengoDe": "Tengo {p0} de {p1}",
+      "lista": "Lista",
+      "anadirElementoPropio": "Añadir elemento propio"
+    },
+    "ayuda": {
+      "mochilaLigeraSoloLo": "Mochila ligera: solo lo imprescindible para una salida corta y asistida.",
+      "autonomiaDeDiasCalculada": "Autonomía de {p0} días, calculada con tu hogar.",
+      "losCambiosSeGuardan": "Los cambios se guardan en este dispositivo. «Restaurar» devuelve los elementos calculados."
+    },
+    "boton": {
+      "terminar": "Terminar",
+      "personalizar": "Personalizar",
+      "restaurarOculto": "Restaurar {p0} oculto{p1}"
+    },
+    "campo": {
+      "nombrePEjGafas": "Nombre (p. ej. Gafas de repuesto)"
     }
   }
 }
