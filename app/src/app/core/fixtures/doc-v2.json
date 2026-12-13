@@ -1,0 +1,9 @@
+{
+  "v": 2,
+  "edits": { "incendio": { "icon": "🔥" }, "apagon": { "icon": "🪲", "name": "Corte" } },
+  "emergencies": [
+    { "id": "x1", "icon": "⚠️", "name": "Plaga" },
+    { "id": "x2", "icon": "🌪️", "name": "Tornado" }
+  ],
+  "kits": [{ "id": "k1", "name": "Mochila", "icon": "🎒", "base": "bag" }, { "id": "k2", "name": "Coche", "icon": "🧰", "base": "bag" }]
+}

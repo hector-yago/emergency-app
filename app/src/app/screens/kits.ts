@@ -13,7 +13,7 @@ import { Ui } from '../core/ui';
     <h2>Kits</h2>
     <div class="steps" aria-label="Tipo de kit">
       @for (k of types(); track k.id) {
-        <button [class.on]="k.id === type()" (click)="store.setKitType(k.id)">{{ k.icon }} {{ k.label }}</button>
+        <button [class.on]="k.id === type()" (click)="store.setKitType(k.id)"><app-ic [name]="k.icon" [size]="16" /> {{ k.label }}</button>
       }
     </div>
 

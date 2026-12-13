@@ -1,5 +1,6 @@
+import doc2json from './fixtures/doc-v2.json';
 import doc1 from './fixtures/doc-v1.json';
-import { SCHEMA_VERSION, migrate, migrate1to2 } from './migrations';
+import { SCHEMA_VERSION, migrate, migrate1to2, migrate2to3 } from './migrations';
 import { normalize } from './store';
 
 describe('migraciones del documento', () => {
@@ -42,5 +43,32 @@ describe('migraciones del documento', () => {
     expect(s.floor).toBe(4);
     expect(s.card.notas).toBe('Alergia a la penicilina');
     expect(s.points[0].notes).toBe('Plaza del barrio');
+  });
+});
+
+describe('paso 2→3 (iconos del catálogo)', () => {
+  const doc2 = doc2json as Record<string, unknown>;
+
+  it('convierte los emoji de la app en claves y conserva los del usuario', () => {
+    const out = migrate2to3(doc2) as { v: number; edits: Record<string, { icon: string; name?: string }>; emergencies: { icon: string }[]; kits: { icon: string }[] };
+    expect(out.v).toBe(3);
+    expect(out.edits['incendio'].icon).toBe('flame');
+    expect(out.edits['apagon']).toEqual({ icon: '🪲', name: 'Corte' });
+    expect(out.emergencies.map((e) => e.icon)).toEqual(['alert', '🌪️']);
+    expect(out.kits.map((k) => k.icon)).toEqual(['briefcase', '🧰']);
+  });
+
+  it('es idempotente y no modifica el original', () => {
+    const copy = structuredClone(doc2);
+    const once = migrate2to3(doc2);
+    expect(doc2).toEqual(copy);
+    expect(migrate2to3(once)).toEqual({ ...once });
+  });
+
+  it('migrate y normalize llevan un documento v2 a la versión actual', () => {
+    const s = normalize(doc2);
+    expect(s.v).toBe(SCHEMA_VERSION);
+    expect(s.kits[0].icon).toBe('briefcase');
+    expect(s.emergencies[0].icon).toBe('alert');
   });
 });

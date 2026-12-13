@@ -42,7 +42,7 @@ const bdd = (antes: string[], durante: string[], despues: string[]): Record<stri
 export const THREATS: Threat[] = [
   {
     "id": "apagon",
-    "icon": "⚡",
+    "icon": "zap",
     "name": "Apagón",
     "group": "servicios",
     "stairs": true,
@@ -90,7 +90,7 @@ export const THREATS: Threat[] = [
   },
   {
     "id": "agua",
-    "icon": "💧",
+    "icon": "droplet",
     "name": "Corte de agua",
     "group": "servicios",
     "summary": "Sin suministro de agua, o aviso de que el agua no es potable.",
@@ -124,7 +124,7 @@ export const THREATS: Threat[] = [
   },
   {
     "id": "comunicaciones",
-    "icon": "📵",
+    "icon": "phoneoff",
     "name": "Sin móvil ni internet",
     "group": "servicios",
     "summary": "Caída de la telefonía, de internet o de ambas.",
@@ -155,7 +155,7 @@ export const THREATS: Threat[] = [
   },
   {
     "id": "ciberataque",
-    "icon": "🖥️",
+    "icon": "monitor",
     "name": "Ciberataque o pagos caídos",
     "group": "servicios",
     "summary": "Fallos en bancos, servicios públicos o internet por un ataque informático.",
@@ -187,7 +187,7 @@ export const THREATS: Threat[] = [
     }
   },
   {
-    id: 'desabastecimiento', icon: '🛒', name: 'Desabastecimiento', group: 'servicios',
+    id: 'desabastecimiento', icon: 'cart', name: 'Desabastecimiento', group: 'servicios',
     summary: 'Faltan alimentos, medicinas o combustible en tiendas y gasolineras.',
     leave: 'Quédate en casa y consume tu reserva. Sal solo para compras esenciales y siguiendo las indicaciones oficiales.',
     source: 'Ministerio de Agricultura / Protección Civil',
@@ -211,7 +211,7 @@ export const THREATS: Threat[] = [
   },
   {
     "id": "inundacion",
-    "icon": "🌊",
+    "icon": "waves",
     "name": "Inundación o DANA",
     "group": "clima",
     "stairs": true,
@@ -251,7 +251,7 @@ export const THREATS: Threat[] = [
   },
   {
     "id": "calor",
-    "icon": "🥵",
+    "icon": "thermometer",
     "name": "Ola de calor",
     "group": "clima",
     "summary": "Temperaturas extremas durante varios días, con riesgo para mayores, niños y enfermos.",
@@ -284,7 +284,7 @@ export const THREATS: Threat[] = [
   },
   {
     "id": "frio",
-    "icon": "❄️",
+    "icon": "snowflake",
     "name": "Nevada o frío extremo",
     "group": "clima",
     "stairs": true,
@@ -322,7 +322,7 @@ export const THREATS: Threat[] = [
   },
   {
     "id": "tormenta",
-    "icon": "⛈️",
+    "icon": "cloudlightning",
     "name": "Tormenta, granizo o viento",
     "group": "clima",
     "summary": "Tormentas fuertes, granizo, rachas de viento o temporal.",
@@ -354,7 +354,7 @@ export const THREATS: Threat[] = [
   },
   {
     "id": "incendio_forestal",
-    "icon": "🌲",
+    "icon": "trees",
     "name": "Incendio forestal",
     "group": "clima",
     "summary": "Fuego en monte o zona rural cercana, con humo y riesgo para viviendas.",
@@ -400,7 +400,7 @@ export const THREATS: Threat[] = [
   },
   {
     "id": "terremoto",
-    "icon": "🌍",
+    "icon": "globe",
     "name": "Terremoto",
     "group": "clima",
     "stairs": true,
@@ -437,7 +437,7 @@ export const THREATS: Threat[] = [
   },
   {
     "id": "volcan",
-    "icon": "🌋",
+    "icon": "mountain",
     "name": "Volcán o ceniza",
     "group": "clima",
     "summary": "Erupción volcánica o caída de ceniza (relevante si viajas o vives en zona volcánica).",
@@ -468,7 +468,7 @@ export const THREATS: Threat[] = [
   },
   {
     "id": "incendio_vivienda",
-    "icon": "🔥",
+    "icon": "flame",
     "name": "Incendio en casa o edificio",
     "group": "casa",
     "stairs": true,
@@ -506,7 +506,7 @@ export const THREATS: Threat[] = [
   },
   {
     "id": "gas",
-    "icon": "🧯",
+    "icon": "shield",
     "name": "Fuga de gas o explosión",
     "group": "casa",
     "stairs": true,
@@ -541,7 +541,7 @@ export const THREATS: Threat[] = [
   },
   {
     "id": "co",
-    "icon": "☁️",
+    "icon": "cloud",
     "name": "Monóxido de carbono",
     "group": "casa",
     "stairs": true,
@@ -577,7 +577,7 @@ export const THREATS: Threat[] = [
   },
   {
     "id": "derrumbe",
-    "icon": "🏚️",
+    "icon": "building",
     "name": "Derrumbe o colapso",
     "group": "casa",
     "stairs": true,
@@ -608,7 +608,7 @@ export const THREATS: Threat[] = [
   },
   {
     "id": "quimico",
-    "icon": "☣️",
+    "icon": "flask",
     "name": "Humo o accidente químico",
     "group": "industria",
     "summary": "Incendio industrial, fuga de sustancias peligrosas o accidente de transporte con mercancías peligrosas.",
@@ -642,7 +642,7 @@ export const THREATS: Threat[] = [
   },
   {
     "id": "nuclear",
-    "icon": "☢️",
+    "icon": "radiation",
     "name": "Emergencia nuclear o radiológica",
     "group": "industria",
     "summary": "Incidente en una instalación nuclear (como la central de Trillo, en Guadalajara) o con material radiactivo.",
@@ -674,7 +674,7 @@ export const THREATS: Threat[] = [
   },
   {
     "id": "pandemia",
-    "icon": "🦠",
+    "icon": "bug",
     "name": "Pandemia o epidemia",
     "group": "salud",
     "summary": "Enfermedad infecciosa extendida, con posible confinamiento y falta de suministros.",
@@ -704,7 +704,7 @@ export const THREATS: Threat[] = [
     }
   },
   {
-    id: 'conflicto', icon: '⚠️', name: 'Conflicto armado', group: 'seguridad', stairs: true,
+    id: 'conflicto', icon: 'alert', name: 'Conflicto armado', group: 'seguridad', stairs: true,
     summary: 'Escalada bélica con riesgo para la población o los servicios básicos.',
     leave: 'Sigue las instrucciones oficiales: confinamiento o evacuación organizada. No tomes decisiones por rumores.',
     source: 'Ministerio de Defensa / Interior / Protección Civil',
@@ -727,7 +727,7 @@ export const THREATS: Threat[] = [
   },
   {
     "id": "atentado",
-    "icon": "🚨",
+    "icon": "siren",
     "name": "Atentado o ataque violento",
     "group": "seguridad",
     "summary": "Agresión armada o explosiva en un lugar público.",
@@ -757,7 +757,7 @@ export const THREATS: Threat[] = [
     }
   },
   {
-    id: 'disturbios', icon: '🛑', name: 'Disturbios o saqueos', group: 'seguridad', stairs: true,
+    id: 'disturbios', icon: 'octagon', name: 'Disturbios o saqueos', group: 'seguridad', stairs: true,
     summary: 'Alteraciones del orden público en tu zona.',
     leave: 'Evita las zonas conflictivas y quédate en casa. Si debes salir, hazlo en grupo y por rutas alternativas.',
     source: 'Policía / Ministerio del Interior',
@@ -779,7 +779,7 @@ export const THREATS: Threat[] = [
   },
   {
     "id": "evacuacion",
-    "icon": "🚗",
+    "icon": "car",
     "name": "Evacuación ordenada",
     "group": "seguridad",
     "stairs": true,

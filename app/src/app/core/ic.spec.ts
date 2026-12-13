@@ -40,3 +40,13 @@ describe('app-ic', () => {
     expect(svg.querySelector('path')).not.toBeNull();
   });
 });
+
+describe('app-ic con texto del usuario', () => {
+  it('una clave ajena al catálogo se muestra como texto', () => {
+    const f = TestBed.createComponent(Ic);
+    f.componentRef.setInput('name', '🪲');
+    f.detectChanges();
+    expect(f.nativeElement.querySelector('svg')).toBeNull();
+    expect(f.nativeElement.textContent).toContain('🪲');
+  });
+});

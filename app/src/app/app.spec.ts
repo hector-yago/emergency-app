@@ -474,7 +474,7 @@ describe('cambios de uso: emergencia, planificar, kits y guías', () => {
     expect(text()).toContain('No has elegido un kit para esta emergencia');
     store.setLeave('incendio_vivienda', { kit: 'bag' });
     await settle();
-    expect(text()).toContain('Kit para llevar: 🎒 Mochila ligera');
+    expect(text()).toContain('Kit para llevar: Mochila ligera');
     expect(root.querySelector('app-flow details')?.textContent).toContain('Agua');
     store.setMode('emergencia', 'apagon');
     await settle();

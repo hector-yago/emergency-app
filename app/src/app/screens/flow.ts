@@ -19,7 +19,7 @@ import { NotifySend } from './notify-send';
         <span class="muted">{{ modeName() }} › {{ none.name }}</span></div>
       <div class="status">
         <div class="k">{{ label() }} · PASO 2 DE 2</div>
-        <h1>{{ none.icon }} {{ none.name }}</h1>
+        <h1><app-ic [name]="none.icon" /> {{ none.name }}</h1>
       </div>
 
       @if (phases().length) {
@@ -67,7 +67,7 @@ import { NotifySend } from './notify-send';
           <p>{{ leave() }}</p>
           @if (none.leaveNeeded) {
             @if (kit(); as k) {
-              <p><b>Kit para llevar: {{ k.icon }} {{ k.label }}</b></p>
+              <p><b>Kit para llevar: <app-ic [name]="k.icon" [size]="16" /> {{ k.label }}</b></p>
               <details>
                 <summary>Ver qué lleva ({{ kitItems().length }})</summary>
                 @for (i of kitItems(); track i.id) { <p class="mini">• {{ i.n }}: {{ i.q }} {{ i.u }}</p> }
@@ -115,14 +115,14 @@ import { NotifySend } from './notify-send';
       </div>
       <div class="rows">
         @for (x of mine(); track x.id) {
-          <button class="r go" (click)="pick(x.id)"><span class="e">{{ x.icon }}</span><span class="tx">{{ x.name }}<small>{{ x.summary }}</small></span></button>
+          <button class="r go" (click)="pick(x.id)"><span class="e"><app-ic [name]="x.icon" /></span><span class="tx">{{ x.name }}<small>{{ x.summary }}</small></span></button>
         }
       </div>
       @if (others().length) {
         <h2>Otras emergencias</h2>
         <div class="rows">
           @for (x of others(); track x.id) {
-            <button class="r go" (click)="pick(x.id)"><span class="e">{{ x.icon }}</span><span class="tx">{{ x.name }}<small>{{ x.summary }}</small></span></button>
+            <button class="r go" (click)="pick(x.id)"><span class="e"><app-ic [name]="x.icon" /></span><span class="tx">{{ x.name }}<small>{{ x.summary }}</small></span></button>
           }
         </div>
       }

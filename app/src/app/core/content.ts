@@ -6,12 +6,12 @@ export const CONTENT_NOTICE =
   'Contenido orientativo, reescrito a partir de fuentes oficiales; cada ficha indica su nivel de verificación. No sustituye las indicaciones del 112, Protección Civil o ES-Alert.';
 
 export const HH_FIELDS: { key: HouseholdKey; label: string; icon: string }[] = [
-  { key: 'adultos', label: 'Adultos', icon: '🧑' },
-  { key: 'jovenes', label: 'Jóvenes (12-17)', icon: '🧒' },
-  { key: 'ninos', label: 'Niños (3-11)', icon: '👧' },
-  { key: 'bebes', label: 'Bebés (0-2)', icon: '🍼' },
-  { key: 'movred', label: 'Movilidad reducida', icon: '♿' },
-  { key: 'mascotas', label: 'Mascotas', icon: '🐕' },
+  { key: 'adultos', label: 'Adultos', icon: 'user' },
+  { key: 'jovenes', label: 'Jóvenes (12-17)', icon: 'user' },
+  { key: 'ninos', label: 'Niños (3-11)', icon: 'user' },
+  { key: 'bebes', label: 'Bebés (0-2)', icon: 'baby' },
+  { key: 'movred', label: 'Movilidad reducida', icon: 'accessibility' },
+  { key: 'mascotas', label: 'Mascotas', icon: 'paw' },
 ];
 
 export const HOMES: { id: HomeType; label: string }[] = [

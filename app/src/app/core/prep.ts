@@ -15,10 +15,10 @@ export interface PrepPhase {
 }
 
 export const BASE_SECTIONS: { key: keyof Omit<PrepState, 'revisadas'>; icon: string; title: string; hint: string }[] = [
-  { key: 'hogar', icon: '👪', title: 'Mi hogar', hint: 'Quiénes sois: de aquí salen las cantidades' },
-  { key: 'vivienda', icon: '🏢', title: 'Vivienda', hint: 'Tipo de vivienda y coche' },
-  { key: 'contactos', icon: '📇', title: 'Puntos de encuentro', hint: 'Tu nombre y dónde quedáis' },
-  { key: 'tarjeta', icon: '🪪', title: 'Tarjeta de emergencia', hint: 'Datos médicos y contactos' },
+  { key: 'hogar', icon: 'users', title: 'Mi hogar', hint: 'Quiénes sois: de aquí salen las cantidades' },
+  { key: 'vivienda', icon: 'building', title: 'Vivienda', hint: 'Tipo de vivienda y coche' },
+  { key: 'contactos', icon: 'pin', title: 'Puntos de encuentro', hint: 'Tu nombre y dónde quedáis' },
+  { key: 'tarjeta', icon: 'idcard', title: 'Tarjeta de emergencia', hint: 'Datos médicos y contactos' },
 ];
 
 const mk = (id: PrepPhaseId, title: string, hint: string, done: number, total: number): PrepPhase => ({

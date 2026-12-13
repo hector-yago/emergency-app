@@ -27,7 +27,7 @@ import { KitsScreen } from './kits';
           <div class="card">
             @for (f of fields; track f.key) {
               <div class="row sb pad">
-                <span>{{ f.icon }} {{ f.label }}</span>
+                <span><app-ic [name]="f.icon" [size]="16" /> {{ f.label }}</span>
                 <span class="stepper">
                   <button (click)="store.changeHousehold(f.key, -1)" [attr.aria-label]="'Menos ' + f.label">−</button>
                   <b>{{ store.state().hh[f.key] }}</b>
@@ -123,7 +123,7 @@ import { KitsScreen } from './kits';
         }
         @default {
           @if (emergency(); as e) {
-            <h1>{{ e.icon }} {{ e.name }}</h1>
+            <h1><app-ic [name]="e.icon" /> {{ e.name }}</h1>
             <p class="muted">{{ e.summary }}</p>
             <div class="card">
               <b>Fases</b>
@@ -138,7 +138,7 @@ import { KitsScreen } from './kits';
               @if (!e.leaveNeeded) {
                 <p class="mini">En esta emergencia no está previsto salir de casa.</p>
               } @else if (kitOf(e); as k) {
-                <p><b>Kit para llevar: {{ k.icon }} {{ k.label }}</b></p>
+                <p><b>Kit para llevar: <app-ic [name]="k.icon" [size]="16" /> {{ k.label }}</b></p>
               } @else {
                 <p class="ojo">Hay que salir de casa y no has elegido ningún kit. No se puede completar hasta que lo elijas.</p>
               }
@@ -201,7 +201,7 @@ import { KitsScreen } from './kits';
           <div class="rows">
             @for (b of base; track b.key) {
               <button class="r go" (click)="ui.section.set(b.key)">
-                <span class="e">{{ b.icon }}</span><span class="tx">{{ b.title }}<small>{{ b.hint }}</small></span>
+                <span class="e"><app-ic [name]="b.icon" /></span><span class="tx">{{ b.title }}<small>{{ b.hint }}</small></span>
                 <span class="chip" [class.ok]="store.state().prep[b.key]">{{ store.state().prep[b.key] ? 'Completo' : 'Pendiente' }}</span>
               </button>
             }
@@ -216,7 +216,7 @@ import { KitsScreen } from './kits';
           <div class="rows">
             @for (e of mine(); track e.id) {
               <button class="r go" (click)="ui.section.set(e.id)">
-                <span class="e">{{ e.icon }}</span><span class="tx">{{ e.name }}<small>{{ e.alerta.length }} de alerta · {{ e.emergencia.length }} de emergencia</small></span>
+                <span class="e"><app-ic [name]="e.icon" /></span><span class="tx">{{ e.name }}<small>{{ e.alerta.length }} de alerta · {{ e.emergencia.length }} de emergencia</small></span>
                 <span class="chip" [class.ok]="isDone(e)" [class.w]="needsKit(e)">{{ status(e) }}</span>
               </button>
             }

@@ -1,0 +1,269 @@
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
+import { Ic, iconPaths } from '../core/ic';
+import { OSM_META, POIS } from '../data/osm-data';
+import {
+  CITY_CENTER, LatLon, POI_CATS, Poi, catOf, decodeWays, formatDistance, nearest, project, unproject,
+} from '../core/geo';
+import { Store } from '../core/store';
+
+const W = 1000;
+const H = 640;
+const KIND_STYLE: Record<string, { stroke: string; width: number; dash?: string }> = {
+  tren: { stroke: '#7a7a7a', width: 1, dash: '4 3' },
+  terciaria: { stroke: '#4d5b6d', width: 0.9 },
+  secundaria: { stroke: '#7d8ca1', width: 1.3 },
+  primaria: { stroke: '#c9a24a', width: 1.8 },
+  autovia: { stroke: '#ffb020', width: 2.4 },
+  rio: { stroke: '#4aa3df', width: 2.2 },
+};
+const ORDER = ['tren', 'terciaria', 'secundaria', 'primaria', 'autovia', 'rio'];
+
+interface Marker {
+  key: string;
+  x: number;
+  y: number;
+  icon: string;
+  color: string;
+  poi: Poi | null;
+}
+
+/** Mapa vectorial sin teselas: vías y puntos de interés de OpenStreetMap guardados en la app. */
+@Component({
+  selector: 'app-map',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [Ic],
+  template: `
+    <h1>Mapa cercano</h1>
+    <p class="muted">Servicios y puntos útiles de Guadalajara y alrededores, sin conexión.</p>
+
+    <div class="chips" aria-label="Categorías">
+      @for (c of cats; track c.id) {
+        <button [class.on]="selected().has(c.id)" [attr.aria-pressed]="selected().has(c.id)" (click)="toggle(c.id)">
+          <app-ic [name]="c.icon" [size]="16" /> {{ c.label }} <span class="mini">({{ counts[c.id] || 0 }})</span>
+        </button>
+      }
+    </div>
+
+    <div class="row mt wrap">
+      <button class="btn small" (click)="locate()"><app-ic name="pin" [size]="16" /> Usar mi ubicación</button>
+      <button class="btn small" [class.ghost]="!marking()" (click)="marking.set(!marking())">
+        @if (marking()) { Toca el mapa para marcar tu casa… } @else { <app-ic name="home" [size]="16" /> Marcar mi casa }
+      </button>
+      @if (store.state().homePos) { <button class="btn small ghost" (click)="clearHome()">Quitar mi casa</button> }
+      <button class="btn small ghost" (click)="recenter()">Centrar</button>
+    </div>
+    <p class="mini" role="status">Distancias desde: <b>{{ refLabel() }}</b>. {{ msg() }}</p>
+
+    <div class="mapbox">
+      <svg [attr.viewBox]="'0 0 ' + w + ' ' + h" role="img" aria-label="Mapa de servicios cercanos"
+        (pointerdown)="down($event)" (pointermove)="move($event)" (pointerup)="up($event)" (pointercancel)="up($event)"
+        (wheel)="wheel($event)">
+        <rect [attr.width]="w" [attr.height]="h" class="mapbg" />
+        <g [attr.transform]="'translate(' + tx() + ' ' + ty() + ') scale(' + scale() + ')'">
+          @for (k of kinds; track k.kind) {
+            <path [attr.d]="k.d" fill="none" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"
+              [attr.stroke]="k.style.stroke" [attr.stroke-width]="k.style.width" [attr.stroke-dasharray]="k.style.dash ?? null" />
+          }
+        </g>
+        @for (m of markers(); track m.key) {
+          <g class="mk" [attr.transform]="'translate(' + m.x + ' ' + m.y + ')'" (pointerdown)="$event.stopPropagation()" (click)="pick(m)">
+            <circle r="13" [attr.fill]="m.color" stroke="#000" stroke-width="1.5" />
+            <svg x="-8" y="-8" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" [innerHTML]="glyph(m.icon)"></svg>
+          </g>
+        }
+      </svg>
+      <div class="zoom">
+        <button (click)="zoomBy(1.4)" aria-label="Acercar">+</button>
+        <button (click)="zoomBy(1 / 1.4)" aria-label="Alejar">−</button>
+      </div>
+      <div class="scalebar mini">{{ scaleLabel() }}</div>
+    </div>
+
+    @if (sel(); as s) {
+      <div class="card alert info">
+        <div class="row sb"><b>{{ icon(s.cat) }} {{ s.name || label(s.cat) }}</b><button class="btn small ghost" (click)="sel.set(null)">Cerrar</button></div>
+        <p class="mini">{{ label(s.cat) }} · a {{ fmt(s.dist) }} al {{ s.dir }}</p>
+        <a class="mini" [href]="osmLink(s)" target="_blank" rel="noopener noreferrer">Abrir en OpenStreetMap (necesita conexión)</a>
+      </div>
+    }
+
+    <h2>Más cercanos</h2>
+    <div class="card">
+      @for (p of list(); track p.cat + p.name + p.lat + p.lon) {
+        <button class="rowbtn" (click)="sel.set(p)">
+          <span>{{ icon(p.cat) }} <b>{{ p.name || label(p.cat) }}</b></span>
+          <span class="badge">{{ fmt(p.dist) }} {{ p.dir }}</span>
+        </button>
+      } @empty {
+        <p class="muted">Elige al menos una categoría.</p>
+      }
+    </div>
+
+    <p class="mini">Datos © colaboradores de OpenStreetMap (licencia ODbL), descargados el {{ meta.fecha }}. Pueden estar incompletos o desactualizados: en una emergencia verifica la disponibilidad del servicio. La ubicación se calcula en tu dispositivo y no se envía a ningún sitio.</p>
+  `,
+})
+export class MapScreen {
+  protected readonly store = inject(Store);
+  protected readonly w = W;
+  protected readonly h = H;
+  protected readonly meta = OSM_META;
+  protected readonly cats = POI_CATS;
+  protected readonly counts = POIS.reduce<Record<string, number>>((a, p) => ((a[p[0]] = (a[p[0]] ?? 0) + 1), a), {});
+
+  protected readonly selected = signal<ReadonlySet<string>>(new Set(['hospital', 'salud', 'farmacia', 'bomberos', 'policia', 'dea']));
+  protected readonly marking = signal(false);
+  protected readonly msg = signal('');
+  protected readonly sel = signal<Poi | null>(null);
+  private readonly userPos = signal<LatLon | null>(null);
+
+  protected readonly scale = signal(0.22); // píxeles de la vista por metro
+  protected readonly tx = signal(0);
+  protected readonly ty = signal(0);
+
+  /** Vías proyectadas en metros respecto al centro de Guadalajara, un único trazado por tipo. */
+  protected readonly kinds = (() => {
+    const byKind = new Map<string, string>();
+    for (const { kind, pts } of decodeWays()) {
+      let d = '';
+      pts.forEach(([la, lo], i) => {
+        const p = project({ lat: la, lon: lo }, CITY_CENTER);
+        d += `${i ? 'L' : 'M'}${p.x.toFixed(0)} ${p.y.toFixed(0)}`;
+      });
+      byKind.set(kind, (byKind.get(kind) ?? '') + d);
+    }
+    return ORDER.filter((k) => byKind.has(k)).map((kind) => ({ kind, d: byKind.get(kind)!, style: KIND_STYLE[kind] }));
+  })();
+
+  /** Origen de las distancias: ubicación actual, si no, «mi casa», si no, el centro. */
+  protected readonly origin = computed<LatLon>(() => this.userPos() ?? this.store.state().homePos ?? CITY_CENTER);
+  protected readonly refLabel = computed(() =>
+    this.userPos() ? 'mi ubicación' : this.store.state().homePos ? 'mi casa' : 'el centro de Guadalajara (Plaza Mayor)');
+
+  protected readonly list = computed(() => nearest(this.origin(), this.selected(), 12));
+
+  protected readonly markers = computed<Marker[]>(() => {
+    const s = this.scale(), tx = this.tx(), ty = this.ty(), sel = this.selected();
+    const out: Marker[] = [];
+    for (const [cat, name, lat, lon] of POIS) {
+      if (!sel.has(cat)) continue;
+      const p = project({ lat, lon }, CITY_CENTER);
+      const x = p.x * s + tx, y = p.y * s + ty;
+      if (x < -20 || x > W + 20 || y < -20 || y > H + 20) continue;
+      const c = catOf(cat);
+      out.push({ key: `${cat}|${name}|${lat}|${lon}`, x, y, icon: c.icon, color: c.color,
+        poi: { cat, name, lat, lon, dist: 0, dir: '' } });
+      if (out.length >= 600) break;
+    }
+    const o = project(this.origin(), CITY_CENTER);
+    out.push({ key: 'origen', x: o.x * s + tx, y: o.y * s + ty, icon: 'star', color: '#ffd54f', poi: null });
+    return out;
+  });
+
+  protected readonly scaleLabel = computed(() => {
+    const m = 100 / this.scale() * 1; // metros que caben en 100 unidades de vista
+    const nice = m >= 1000 ? `${(Math.round(m / 100) / 10).toString().replace('.', ',')} km` : `${Math.round(m / 50) * 50 || 50} m`;
+    return `── ${nice}`;
+  });
+
+  private drag: { x: number; y: number; moved: boolean; id: number } | null = null;
+
+  constructor() {
+    this.recenter();
+  }
+
+  private readonly sanitizer = inject(DomSanitizer);
+  /** Dibujo SVG de un icono del catálogo para los marcadores (constante propia, no entrada externa). */
+  protected glyph = (k: string): SafeHtml => this.sanitizer.bypassSecurityTrustHtml(iconPaths(k));
+  protected icon = (c: string): string => catOf(c).icon;
+  protected label = (c: string): string => catOf(c).label;
+  protected fmt = formatDistance;
+
+  protected toggle(id: string): void {
+    const n = new Set(this.selected());
+    if (n.has(id)) n.delete(id); else n.add(id);
+    this.selected.set(n);
+  }
+
+  protected recenter(): void {
+    const o = project(this.origin(), CITY_CENTER);
+    this.tx.set(W / 2 - o.x * this.scale());
+    this.ty.set(H / 2 - o.y * this.scale());
+  }
+
+  protected zoomBy(f: number, cx = W / 2, cy = H / 2): void {
+    const s = this.scale(), ns = Math.min(3, Math.max(0.03, s * f));
+    const k = ns / s;
+    this.tx.set(cx - (cx - this.tx()) * k);
+    this.ty.set(cy - (cy - this.ty()) * k);
+    this.scale.set(ns);
+  }
+
+  protected wheel(ev: WheelEvent): void {
+    ev.preventDefault();
+    const r = (ev.currentTarget as SVGSVGElement).getBoundingClientRect();
+    this.zoomBy(ev.deltaY < 0 ? 1.2 : 1 / 1.2, ((ev.clientX - r.left) / r.width) * W, ((ev.clientY - r.top) / r.height) * H);
+  }
+
+  protected down(ev: PointerEvent): void {
+    this.drag = { x: ev.clientX, y: ev.clientY, moved: false, id: ev.pointerId };
+  }
+
+  protected move(ev: PointerEvent): void {
+    const d = this.drag;
+    if (!d || d.id !== ev.pointerId) return;
+    const svg = ev.currentTarget as SVGSVGElement;
+    const dx = ev.clientX - d.x, dy = ev.clientY - d.y;
+    if (!d.moved && Math.hypot(dx, dy) < 4) return;
+    if (!d.moved) svg.setPointerCapture(ev.pointerId);
+    d.moved = true;
+    const k = W / svg.getBoundingClientRect().width;
+    this.tx.update((v) => v + dx * k);
+    this.ty.update((v) => v + dy * k);
+    d.x = ev.clientX; d.y = ev.clientY;
+  }
+
+  protected up(ev: PointerEvent): void {
+    const d = this.drag;
+    this.drag = null;
+    if (!d || d.moved || !this.marking()) return;
+    const svg = ev.currentTarget as SVGSVGElement;
+    const r = svg.getBoundingClientRect();
+    const vx = ((ev.clientX - r.left) / r.width) * W, vy = ((ev.clientY - r.top) / r.height) * H;
+    const pos = unproject((vx - this.tx()) / this.scale(), (vy - this.ty()) / this.scale(), CITY_CENTER);
+    this.store.setHomePos({ lat: +pos.lat.toFixed(5), lon: +pos.lon.toFixed(5) });
+    this.userPos.set(null);
+    this.marking.set(false);
+    this.msg.set('Casa guardada solo en este dispositivo.');
+  }
+
+  protected clearHome(): void {
+    this.store.setHomePos(null);
+    this.msg.set('');
+  }
+
+  protected locate(): void {
+    if (!('geolocation' in navigator)) { this.msg.set('Este dispositivo no ofrece ubicación.'); return; }
+    this.msg.set('Buscando tu ubicación…');
+    navigator.geolocation.getCurrentPosition(
+      (p) => {
+        this.userPos.set({ lat: p.coords.latitude, lon: p.coords.longitude });
+        this.msg.set(`Precisión aproximada: ${Math.round(p.coords.accuracy)} m.`);
+        this.recenter();
+      },
+      () => this.msg.set('No se pudo obtener la ubicación. Marca tu casa en el mapa.'),
+      { enableHighAccuracy: false, timeout: 15000, maximumAge: 300000 },
+    );
+  }
+
+  protected pick(m: Marker): void {
+    if (!m.poi) return;
+    const o = this.origin();
+    const p = nearest(o, new Set([m.poi.cat]), 100000).find((x) => x.lat === m.poi!.lat && x.lon === m.poi!.lon && x.name === m.poi!.name);
+    this.sel.set(p ?? m.poi);
+  }
+
+  protected osmLink(p: Poi): string {
+    return `https://www.openstreetmap.org/?mlat=${p.lat}&mlon=${p.lon}#map=18/${p.lat}/${p.lon}`;
+  }
+}

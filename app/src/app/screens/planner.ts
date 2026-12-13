@@ -6,7 +6,7 @@ import { BaseKit, Phase } from '../core/models';
 import { Dialogs } from '../core/dialogs';
 import { Store } from '../core/store';
 import { Ui } from '../core/ui';
-import { Ic } from '../core/ic';
+import { Ic, iconText } from '../core/ic';
 import { KitsScreen } from './kits';
 
 type Kind = 'alerta' | 'emergencia';
@@ -20,12 +20,12 @@ type Kind = 'alerta' | 'emergencia';
     @if (current(); as e) {
       <div class="crumb"><button class="btn ghost small" (click)="close()">← Atrás</button>
         <span class="muted">Planificar › {{ e.name }}</span></div>
-      <h1>{{ e.icon }} {{ e.name }}</h1>
+      <h1><app-ic [name]="e.icon" /> {{ e.name }}</h1>
 
       <div class="card">
         <div class="grid">
-          <div><label class="mini" for="e-icon">Icono (un emoji)</label>
-            <input class="in" id="e-icon" maxlength="8" [value]="e.icon" (change)="store.setInfo(e.id, { icon: $any($event.target).value })"></div>
+          <div><label class="mini" for="e-icon">Emoji propio (opcional)</label>
+            <input class="in" id="e-icon" maxlength="8" [value]="iconText(e.icon)" (change)="store.setInfo(e.id, { icon: $any($event.target).value })"></div>
           <div><label class="mini" for="e-name">Título</label>
             <input class="in" id="e-name" maxlength="60" [value]="e.name" (change)="store.setInfo(e.id, { name: $any($event.target).value })"></div>
         </div>
@@ -50,7 +50,7 @@ type Kind = 'alerta' | 'emergencia';
         <label class="mini" for="e-kit">Kit que te llevas al salir</label>
         <select class="in" id="e-kit" (change)="store.setLeave(e.id, { kit: $any($event.target).value || null })">
           <option value="" [selected]="!e.kit">— Ninguno —</option>
-          @for (k of kits(); track k.id) { <option [value]="k.id" [selected]="k.id === e.kit">{{ k.icon }} {{ k.label }}</option> }
+          @for (k of kits(); track k.id) { <option [value]="k.id" [selected]="k.id === e.kit">{{ k.label }}</option> }
         </select>
         @if (e.leaveNeeded && !e.kit) {
           <p class="ojo">Si hay que salir de casa, la emergencia no se puede dar por completada en Preparación hasta que elijas un kit.</p>
@@ -136,8 +136,8 @@ type Kind = 'alerta' | 'emergencia';
       @if (ownKit(kid); as k) {
         <div class="card">
           <div class="grid">
-            <div><label class="mini" for="k-icon">Icono (un emoji)</label>
-              <input class="in" id="k-icon" maxlength="8" [value]="k.icon" (change)="store.updateKit(k.id, { icon: $any($event.target).value })"></div>
+            <div><label class="mini" for="k-icon">Emoji propio (opcional)</label>
+              <input class="in" id="k-icon" maxlength="8" [value]="iconText(k.icon)" (change)="store.updateKit(k.id, { icon: $any($event.target).value })"></div>
             <div><label class="mini" for="k-name">Nombre</label>
               <input class="in" id="k-name" maxlength="60" [value]="k.name" (change)="store.updateKit(k.id, { name: $any($event.target).value })"></div>
           </div>
@@ -160,7 +160,7 @@ type Kind = 'alerta' | 'emergencia';
           @for (e of mine(); track e.id) {
             <div class="item">
               <button class="r go" (click)="ui.planning.set(e.id)">
-                <span class="e">{{ e.icon }}</span>
+                <span class="e"><app-ic [name]="e.icon" /></span>
                 <span class="tx">{{ e.name }}<small>{{ e.alerta.length }} de alerta · {{ e.emergencia.length }} de emergencia</small></span>
                 @if (e.custom || e.edited) { <span class="chip w">{{ e.custom ? 'Propia' : 'Personalizada' }}</span> }
               </button>
@@ -179,7 +179,7 @@ type Kind = 'alerta' | 'emergencia';
             <b>Nueva emergencia</b>
             <div class="grid mt">
               <div><label class="mini" for="n-icon">Icono (un emoji)</label>
-                <input class="in" id="n-icon" #icon maxlength="8" placeholder="🌪️"></div>
+                <input class="in" id="n-icon" #icon maxlength="8" placeholder="Emoji (opcional)"></div>
               <div><label class="mini" for="n-name">Título</label>
                 <input class="in" id="n-name" #name maxlength="60" placeholder="p. ej. Plaga de insectos"></div>
             </div>
@@ -199,7 +199,7 @@ type Kind = 'alerta' | 'emergencia';
             @for (e of others(); track e.id) {
               <div class="item">
                 <button class="r go" (click)="ui.planning.set(e.id)">
-                  <span class="e">{{ e.icon }}</span><span class="tx">{{ e.name }}<small>{{ e.summary }}</small></span>
+                  <span class="e"><app-ic [name]="e.icon" /></span><span class="tx">{{ e.name }}<small>{{ e.summary }}</small></span>
                   @if (e.custom || e.edited) { <span class="chip w">{{ e.custom ? 'Propia' : 'Personalizada' }}</span> }
                 </button>
                 <div class="acts">
@@ -215,7 +215,7 @@ type Kind = 'alerta' | 'emergencia';
           <h2>Eliminadas</h2>
           <div class="rows">
             @for (t of removed(); track t.id) {
-              <div class="r"><span class="e">{{ t.icon }}</span><span class="tx">{{ t.name }}</span>
+              <div class="r"><span class="e"><app-ic [name]="t.icon" /></span><span class="tx">{{ t.name }}</span>
                 <button class="btn ghost small" (click)="store.restoreEmergency(t.id)">Restaurar</button></div>
             }
           </div>
@@ -226,7 +226,7 @@ type Kind = 'alerta' | 'emergencia';
           @for (k of kits(); track k.id) {
             <div class="item">
               <button class="r go" (click)="openKit(k.id)">
-                <span class="e">{{ k.icon }}</span>
+                <span class="e"><app-ic [name]="k.icon" /></span>
                 <span class="tx">{{ k.label }}<small>{{ count(k.id) }} elementos · usado en {{ usedBy(k.id) }} emergencia(s)</small></span>
                 @if (k.custom) { <span class="chip w">Propio</span> }
               </button>
@@ -242,7 +242,7 @@ type Kind = 'alerta' | 'emergencia';
             <b>Nuevo kit</b>
             <div class="grid mt">
               <div><label class="mini" for="nk-icon">Icono (un emoji)</label>
-                <input class="in" id="nk-icon" #kicon maxlength="8" placeholder="🧰"></div>
+                <input class="in" id="nk-icon" #kicon maxlength="8" placeholder="Emoji (opcional)"></div>
               <div><label class="mini" for="nk-name">Nombre</label>
                 <input class="in" id="nk-name" #kname maxlength="60" placeholder="p. ej. Kit del coche"></div>
             </div>
@@ -346,6 +346,8 @@ export class PlannerScreen {
     [list[i], list[j]] = [list[j], list[i]];
     this.save(list);
   }
+
+  protected readonly iconText = iconText;
 
   protected create(icon: string, name: string): void {
     const id = this.store.addEmergency(icon, name);

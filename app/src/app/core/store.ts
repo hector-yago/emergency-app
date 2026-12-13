@@ -88,7 +88,7 @@ function cleanEdits(x: unknown): Record<string, EmergencyEdit> {
     if (Array.isArray(v['points'])) e.points = cleanIds(v['points']);
     if (typeof v['leaveNotify'] === 'boolean') e.leaveNotify = v['leaveNotify'];
     if (typeof v['leaveMessage'] === 'string') e.leaveMessage = str(v['leaveMessage'], 400);
-    if (typeof v['icon'] === 'string') e.icon = str(v['icon'], 8);
+    if (typeof v['icon'] === 'string') e.icon = str(v['icon'], 24);
     if (typeof v['name'] === 'string') e.name = str(v['name'], 60);
     if (typeof v['summary'] === 'string') e.summary = str(v['summary'], 300);
     if (typeof v['leaveText'] === 'string') e.leaveText = str(v['leaveText'], 1000);
@@ -103,7 +103,7 @@ const cleanCustomEmergencies = (x: unknown): CustomEmergency[] =>
   Array.isArray(x)
     ? (x as unknown[]).filter(isObj).slice(0, 50).map((c): CustomEmergency => ({
         id: str(c['id'], 40) || 'x' + Math.random().toString(36).slice(2, 9),
-        icon: str(c['icon'], 8) || '⚠️',
+        icon: str(c['icon'], 24) || 'alert',
         name: str(c['name'], 60) || 'Emergencia',
         summary: str(c['summary'], 300),
         leaveText: str(c['leaveText'], 1000),
@@ -149,7 +149,7 @@ const cleanKits = (x: unknown): CustomKit[] =>
     ? (x as unknown[]).filter(isObj).slice(0, 20).map((k): CustomKit => ({
         id: str(k['id'], 40) || 'k' + Math.random().toString(36).slice(2, 9),
         name: str(k['name'], 60) || 'Kit',
-        icon: str(k['icon'], 8) || '🎒',
+        icon: str(k['icon'], 24) || 'briefcase',
         base: BASE_KITS.includes(k['base'] as BaseKit) ? (k['base'] as BaseKit) : 'home72',
       }))
     : [];
@@ -563,7 +563,7 @@ export class Store {
     const id = 'x' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
     const ph = (nm: string, when: string): Phase => ({ id: slug(nm), name: nm, when, notes: '', steps: [], notify: true, message: '' });
     const e: CustomEmergency = {
-      id, icon: icon.trim().slice(0, 8) || '⚠️', name: n, summary: '', leaveText: '', leaveNeeded: false, kit: null, points: [], leaveNotify: true, leaveMessage: '',
+      id, icon: icon.trim().slice(0, 8) || 'alert', name: n, summary: '', leaveText: '', leaveNeeded: false, kit: null, points: [], leaveNotify: true, leaveMessage: '',
       alerta: [ph('Aviso', 'Cuando hay un aviso o un riesgo próximo.')],
       emergencia: [ph('Ahora', 'Cuando está ocurriendo.')],
       material: [],
@@ -662,7 +662,7 @@ export class Store {
     const n = name.trim().slice(0, 60);
     if (!n) return null;
     const id = 'k' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
-    const kit: CustomKit = { id, name: n, icon: icon.trim().slice(0, 8) || '🎒', base: BASE_KITS.includes(base) ? base : 'home72' };
+    const kit: CustomKit = { id, name: n, icon: icon.trim().slice(0, 8) || 'briefcase', base: BASE_KITS.includes(base) ? base : 'home72' };
     this.state.update((s) => ({ ...s, kits: [...s.kits, kit] }));
     return id;
   }

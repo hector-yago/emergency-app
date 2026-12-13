@@ -16,9 +16,9 @@ interface KitDef {
 }
 
 export const KIT_TYPES: { id: BaseKit; label: string; days: number; icon: string }[] = [
-  { id: 'home72', label: 'Casa 72 h', days: 3, icon: '🏠' },
-  { id: 'home14', label: 'Casa 2 semanas', days: 14, icon: '📦' },
-  { id: 'bag', label: 'Mochila ligera', days: 3, icon: '🎒' },
+  { id: 'home72', label: 'Casa 72 h', days: 3, icon: 'home' },
+  { id: 'home14', label: 'Casa 2 semanas', days: 14, icon: 'archive' },
+  { id: 'bag', label: 'Mochila ligera', days: 3, icon: 'briefcase' },
 ];
 
 /** Kit disponible (integrado o propio) con la plantilla en la que se basa. */
