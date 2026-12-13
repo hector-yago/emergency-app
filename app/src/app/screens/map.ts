@@ -10,12 +10,12 @@ import { Store } from '../core/store';
 const W = 1000;
 const H = 640;
 const KIND_STYLE: Record<string, { stroke: string; width: number; dash?: string }> = {
-  tren: { stroke: '#7a7a7a', width: 1, dash: '4 3' },
-  terciaria: { stroke: '#4d5b6d', width: 0.9 },
-  secundaria: { stroke: '#7d8ca1', width: 1.3 },
-  primaria: { stroke: '#c9a24a', width: 1.8 },
-  autovia: { stroke: '#ffb020', width: 2.4 },
-  rio: { stroke: '#4aa3df', width: 2.2 },
+  tren: { stroke: 'var(--road-tren)', width: 1, dash: '4 3' },
+  terciaria: { stroke: 'var(--road-terciaria)', width: 0.9 },
+  secundaria: { stroke: 'var(--road-secundaria)', width: 1.3 },
+  primaria: { stroke: 'var(--road-primaria)', width: 1.8 },
+  autovia: { stroke: 'var(--road-autovia)', width: 2.4 },
+  rio: { stroke: 'var(--road-rio)', width: 2.2 },
 };
 const ORDER = ['tren', 'terciaria', 'secundaria', 'primaria', 'autovia', 'rio'];
 
@@ -63,13 +63,13 @@ interface Marker {
         <g [attr.transform]="'translate(' + tx() + ' ' + ty() + ') scale(' + scale() + ')'">
           @for (k of kinds; track k.kind) {
             <path [attr.d]="k.d" fill="none" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"
-              [attr.stroke]="k.style.stroke" [attr.stroke-width]="k.style.width" [attr.stroke-dasharray]="k.style.dash ?? null" />
+              [style.stroke]="k.style.stroke" [attr.stroke-width]="k.style.width" [attr.stroke-dasharray]="k.style.dash ?? null" />
           }
         </g>
         @for (m of markers(); track m.key) {
           <g class="mk" [attr.transform]="'translate(' + m.x + ' ' + m.y + ')'" (pointerdown)="$event.stopPropagation()" (click)="pick(m)">
-            <circle r="13" [attr.fill]="m.color" stroke="#000" stroke-width="1.5" />
-            <svg x="-8" y="-8" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" [innerHTML]="glyph(m.icon)"></svg>
+            <circle class="mk-dot" r="13" [style.fill]="m.color" stroke-width="1.5" />
+            <svg x="-8" y="-8" width="16" height="16" class="mk-ic" viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" [innerHTML]="glyph(m.icon)"></svg>
           </g>
         }
       </svg>
@@ -156,7 +156,7 @@ export class MapScreen {
       if (out.length >= 600) break;
     }
     const o = project(this.origin(), CITY_CENTER);
-    out.push({ key: 'origen', x: o.x * s + tx, y: o.y * s + ty, icon: 'star', color: '#ffd54f', poi: null });
+    out.push({ key: 'origen', x: o.x * s + tx, y: o.y * s + ty, icon: 'star', color: 'var(--poi-origen)', poi: null });
     return out;
   });
 

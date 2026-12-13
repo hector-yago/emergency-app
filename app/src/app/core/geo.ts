@@ -9,16 +9,16 @@ export interface LatLon {
 export const CITY_CENTER: LatLon = { lat: 40.6329, lon: -3.1668 };
 
 export const POI_CATS: { id: string; label: string; icon: string; color: string }[] = [
-  { id: 'hospital', label: 'Hospitales', icon: 'cross', color: '#ff5a4d' },
-  { id: 'salud', label: 'Centros de salud', icon: 'stethoscope', color: '#ff8a65' },
-  { id: 'farmacia', label: 'Farmacias', icon: 'pill', color: '#3ecf8e' },
-  { id: 'bomberos', label: 'Bomberos', icon: 'flame', color: '#ff7043' },
-  { id: 'policia', label: 'Policía', icon: 'shield', color: '#5ab0ff' },
-  { id: 'dea', label: 'Desfibriladores', icon: 'heart', color: '#ff4081' },
-  { id: 'agua', label: 'Agua (fuentes)', icon: 'droplet', color: '#4dd0e1' },
-  { id: 'comercio', label: 'Supermercados', icon: 'cart', color: '#ffd54f' },
-  { id: 'gasolinera', label: 'Gasolineras', icon: 'fuel', color: '#b39ddb' },
-  { id: 'refugio', label: 'Refugios y centros', icon: 'landmark', color: '#a1887f' },
+  { id: 'hospital', label: 'Hospitales', icon: 'cross', color: 'var(--poi-hospital)' },
+  { id: 'salud', label: 'Centros de salud', icon: 'stethoscope', color: 'var(--poi-salud)' },
+  { id: 'farmacia', label: 'Farmacias', icon: 'pill', color: 'var(--poi-farmacia)' },
+  { id: 'bomberos', label: 'Bomberos', icon: 'flame', color: 'var(--poi-bomberos)' },
+  { id: 'policia', label: 'Policía', icon: 'shield', color: 'var(--poi-policia)' },
+  { id: 'dea', label: 'Desfibriladores', icon: 'heart', color: 'var(--poi-dea)' },
+  { id: 'agua', label: 'Agua (fuentes)', icon: 'droplet', color: 'var(--poi-agua)' },
+  { id: 'comercio', label: 'Supermercados', icon: 'cart', color: 'var(--poi-comercio)' },
+  { id: 'gasolinera', label: 'Gasolineras', icon: 'fuel', color: 'var(--poi-gasolinera)' },
+  { id: 'refugio', label: 'Refugios y centros', icon: 'landmark', color: 'var(--poi-refugio)' },
 ];
 
 export const catOf = (id: string) => POI_CATS.find((c) => c.id === id)!;

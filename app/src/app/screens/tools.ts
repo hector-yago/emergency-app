@@ -80,12 +80,12 @@ export function recharges(powerBankMah: number, phoneMah: number): number {
                 @for (t of ticks; track t) {
                   <line x1="0" y1="-100" x2="0" [attr.y2]="t % 90 === 0 ? -80 : -90" stroke="currentColor" stroke-width="2" [attr.transform]="'rotate(' + t + ')'" />
                 }
-                <text x="0" y="-60" text-anchor="middle" font-size="26" font-weight="800" fill="#b3261e">N</text>
+                <text x="0" y="-60" text-anchor="middle" font-size="26" font-weight="800" class="north">N</text>
                 <text x="62" y="9" text-anchor="middle" font-size="22" fill="currentColor">E</text>
                 <text x="0" y="78" text-anchor="middle" font-size="22" fill="currentColor">S</text>
                 <text x="-62" y="9" text-anchor="middle" font-size="22" fill="currentColor">O</text>
               </g>
-              <polygon points="0,-118 9,-102 -9,-102" fill="#b3261e" />
+              <polygon class="north" points="0,-118 9,-102 -9,-102" />
             </svg>
             <div class="bigtxt">{{ heading() }}° {{ dir() }}</div>
             <p class="mini">Norte magnético. Mantén el móvil plano y lejos de metales e imanes; si marca raro, mueve el móvil dibujando un 8.</p>

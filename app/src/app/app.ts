@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, effect, inject } from '@angular/core';
+import tokens from '../../design-tokens.json';
 import { Flashlight } from './core/flashlight';
 import { Ic, IconName } from './core/ic';
 import { Mode, Tab } from './core/models';
@@ -56,7 +57,7 @@ export class App {
       if (s.theme === 'auto') root.removeAttribute('data-theme');
       else root.setAttribute('data-theme', s.theme);
       // theme-color: con tema forzado, las dos metas toman el color del tema elegido; en Auto manda `media`.
-      const colors = { light: '#1b7f3b', dark: '#14602d' };
+      const colors = { light: tokens.color.claro.sig, dark: tokens.color.oscuro.sig };
       document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]').forEach((m) => {
         const media = m.getAttribute('media') ?? '';
         const own = media.includes('dark') ? colors.dark : colors.light;
