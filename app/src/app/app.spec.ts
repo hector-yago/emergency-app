@@ -574,7 +574,7 @@ describe('cambios de uso: emergencia, planificar, kits y guías', () => {
     const { root, settle, ui, store, click, text } = await setup();
     ui.go('plan');
     await settle();
-    expect([...root.querySelectorAll('app-planner [role=tab]')].map((b) => b.textContent?.trim())).toEqual(['🚨 Emergencias', '🎒 Kits', '📨 Avisos']);
+    expect([...root.querySelectorAll('app-planner [role=tab]')].map((b) => b.textContent?.trim())).toEqual(['Emergencias', 'Kits', 'Avisos']);
     click('app-planner [role=tab]', 'Kits');
     await settle();
     expect(root.querySelectorAll('app-planner .rows .item')).toHaveLength(3);
