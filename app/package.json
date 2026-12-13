@@ -1,12 +1,13 @@
 {
   "name": "app",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "scripts": {
     "ng": "ng",
     "start": "ng serve",
     "build": "ng build",
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
+    "version:sync": "node scripts/sync-version.mjs",
     "lint": "eslint \"src/**/*.{ts,html}\"",
     "e2e": "node scripts/e2e-offline.mjs",
     "test:shell": "node --test scripts/shell.test.mjs"

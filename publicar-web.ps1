@@ -18,6 +18,8 @@ $rama = 'gh-pages'
 Push-Location $app
 try {
     if (-not (Test-Path 'node_modules')) { npm ci; if ($LASTEXITCODE -ne 0) { throw 'npm ci fallo' } }
+    npm run version:sync
+    if ($LASTEXITCODE -ne 0) { throw 'version:sync fallo' }
     npx ng build --base-href "/$repo/" --output-path dist-pages
     if ($LASTEXITCODE -ne 0) { throw 'La compilacion fallo' }
 } finally { Pop-Location }
