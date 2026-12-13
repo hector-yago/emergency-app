@@ -260,29 +260,61 @@ export function normalize(raw: unknown): AppState {
   return out;
 }
 
-function load(): AppState {
+/** Versión del esquema que entiende esta app. */
+export const SCHEMA_VERSION = 1;
+
+/** Por qué no se pudo cargar el documento guardado: `ilegible` (JSON roto) o `nuevo` (versión de esquema mayor). */
+export type LoadProblem = 'ilegible' | 'nuevo';
+
+export interface LoadResult { state: AppState; problem: LoadProblem | null; }
+
+/** Lee el documento guardado. Si es ilegible o de un esquema más nuevo, no lo toca: devuelve el estado por defecto y el problema. */
+export function load(): LoadResult {
+  let t: string | null = null;
   try {
-    const t = localStorage.getItem(STORAGE_KEY);
-    return t ? normalize(JSON.parse(t)) : structuredClone(DEFAULT_STATE);
+    t = localStorage.getItem(STORAGE_KEY);
   } catch {
-    return structuredClone(DEFAULT_STATE);
+    return { state: structuredClone(DEFAULT_STATE), problem: null };
+  }
+  if (!t) return { state: structuredClone(DEFAULT_STATE), problem: null };
+  try {
+    const raw: unknown = JSON.parse(t);
+    if (!isObj(raw)) return { state: structuredClone(DEFAULT_STATE), problem: 'ilegible' };
+    if (typeof raw['v'] === 'number' && raw['v'] > SCHEMA_VERSION) return { state: structuredClone(DEFAULT_STATE), problem: 'nuevo' };
+    return { state: normalize(raw), problem: null };
+  } catch {
+    return { state: structuredClone(DEFAULT_STATE), problem: 'ilegible' };
   }
 }
 
 /** Estado persistente de la app: todo se guarda solo en este dispositivo. */
 @Injectable({ providedIn: 'root' })
 export class Store {
-  readonly state = signal<AppState>(load());
+  private readonly loaded = load();
+  readonly state = signal<AppState>(this.loaded.state);
+  /** Con problema de carga, no se escribe en localStorage para conservar el original. */
+  readonly loadProblem = signal<LoadProblem | null>(this.loaded.problem);
 
   constructor() {
     effect(() => {
       const s = this.state();
+      if (this.loadProblem()) return;
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(s));
       } catch {
         /* almacenamiento lleno o bloqueado: la app sigue funcionando en memoria */
       }
     });
+  }
+
+  /** Empieza de cero con datos nuevos; el documento anterior se guarda aparte (clave «:recuperado») antes de sobrescribir. */
+  discardUnreadable(): void {
+    try {
+      const t = localStorage.getItem(STORAGE_KEY);
+      if (t) localStorage.setItem(STORAGE_KEY + ':recuperado', t);
+    } catch { /* sin espacio: se continúa */ }
+    this.state.set(structuredClone(DEFAULT_STATE));
+    this.loadProblem.set(null);
   }
 
   private patch(p: Partial<AppState>): void {
@@ -707,6 +739,7 @@ export class Store {
   markExported(): void { this.patch({ lastExport: Date.now() }); }
 
   resetAll(): void {
+    if (this.loadProblem()) { this.discardUnreadable(); return; }
     this.state.set(structuredClone(DEFAULT_STATE));
   }
 }

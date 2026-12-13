@@ -16,6 +16,18 @@
   </nav>
 
   <div class="main">
+    @if (store.loadProblem(); as problem) {
+      <div class="warn banner" role="alert">
+        <span>
+          @if (problem === 'nuevo') {
+            Tus datos guardados son de una versión más nueva de la app. No se han tocado ni se guardará nada hasta que actualices la app.
+          } @else {
+            No se han podido leer tus datos guardados. No se han tocado: puedes recuperarlos más tarde. Mientras tanto, nada se guarda.
+          }
+        </span>
+        <button class="btn small" (click)="store.discardUnreadable()">Empezar de cero (guarda copia)</button>
+      </div>
+    }
     @if (suggestSaver()) {
       <div class="warn banner" role="alert">
         Batería baja. ¿Activar el ahorro de batería?
@@ -59,4 +71,5 @@
       <button (click)="closeFlash()">Apagar</button>
     </div>
   }
+  <app-overlays />
 </div>
