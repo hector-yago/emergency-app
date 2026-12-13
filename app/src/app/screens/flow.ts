@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { t } from '../core/i18n';
 import { Ic } from '../core/ic';
 import { highFloor } from '../core/content';
 import { checkKey, emergencyById, materialKey, resolveAll } from '../core/emergencies';
@@ -15,41 +16,40 @@ import { NotifySend } from './notify-send';
   imports: [Ic, NotifySend],
   template: `
     @if (e(); as none) {
-      <div class="crumb"><button class="btn ghost small" (click)="store.setActive(null)">← Cambiar</button>
+      <div class="crumb"><button class="btn ghost small" (click)="store.setActive(null)">{{ t('flow.boton.cambiar') }}</button>
         <span class="muted">{{ modeName() }} › {{ none.name }}</span></div>
       <div class="status">
-        <div class="k">{{ label() }} · PASO 2 DE 2</div>
+        <div class="k">{{ t('flow.texto.paso2De2', { p0: label() }) }}</div>
         <h1><app-ic [name]="none.icon" /> {{ none.name }}</h1>
       </div>
 
       @if (phases().length) {
-        <div class="steps" aria-label="Fases">
+        <div class="steps" [attr.aria-label]="t('prep.etiqueta.fases')">
           @for (p of phases(); track p.id; let i = $index) {
             <button [class.on]="i === idx()" [attr.aria-pressed]="i === idx()" (click)="ui.phaseIdx.set(i)">{{ p.name }}</button>
           }
         </div>
         @if (phase(); as p) {
-          @if (p.when) { <div class="when"><b>Cuándo empieza:</b> {{ p.when }}</div> }
-          @if (p.notes) { <div class="ojo"><b>Ten en cuenta:</b> {{ p.notes }}</div> }
+          @if (p.when) { <div class="when"><b>{{ t('flow.etiqueta.cuandoEmpieza') }}</b> {{ p.when }}</div> }
+          @if (p.notes) { <div class="ojo"><b>{{ t('flow.etiqueta.tenEnCuenta') }}</b> {{ p.notes }}</div> }
           <div class="card">
-            @for (t of p.steps; track $index) {
+            @for (step of p.steps; track $index) {
               <label class="chk" [class.done]="checked(p.id, $index)">
                 <input type="checkbox" [checked]="checked(p.id, $index)" (change)="toggle(p.id, $index, $any($event.target).checked)">
-                <span>{{ t }}</span>
+                <span>{{ step }}</span>
               </label>
             } @empty {
-              <p class="muted">Esta fase no tiene pasos todavía. Defínelos en Planificar.</p>
+              <p class="muted">{{ t('flow.texto.estaFaseNoTiene') }}</p>
             }
           </div>
         }
       } @else {
         <div class="card"><p class="muted">
-          {{ isAlert() ? 'Esta emergencia no tiene fases de alerta definidas.' : 'Esta emergencia no tiene fases definidas.' }}
-          Puedes añadirlas en Planificar.</p></div>
+          {{ t('flow.texto.puedesAnadirlasEnPlanificar', { p0: isAlert() ? 'Esta emergencia no tiene fases de alerta definidas.' : 'Esta emergencia no tiene fases definidas.' }) }}</p></div>
       }
 
       @if (none.material.length) {
-        <h2>Material de esta emergencia</h2>
+        <h2>{{ t('flow.subtitulo.materialDeEstaEmergencia') }}</h2>
         <div class="card">
           @for (m of none.material; track $index) {
             <label class="chk" [class.done]="store.state().checks[mkey(none.id, $index)]">
@@ -63,32 +63,32 @@ import { NotifySend } from './notify-send';
 
       @if (!isAlert()) {
         <div class="card alert info">
-          <b>¿Hay que salir?</b>
+          <b>{{ t('flow.etiqueta.hayQueSalir') }}</b>
           <p>{{ leave() }}</p>
           @if (none.leaveNeeded) {
             @if (kit(); as k) {
-              <p><b>Kit para llevar: <app-ic [name]="k.icon" [size]="16" /> {{ k.label }}</b></p>
+              <p><b>{{ t('prep.etiqueta.kitParaLlevar') }} <app-ic [name]="k.icon" [size]="16" /> {{ k.label }}</b></p>
               <details>
-                <summary>Ver qué lleva ({{ kitItems().length }})</summary>
+                <summary>{{ t('flow.resumen.verQueLleva', { p0: kitItems().length }) }}</summary>
                 @for (i of kitItems(); track i.id) { <p class="mini">• {{ i.n }}: {{ i.q }} {{ i.u }}</p> }
               </details>
             } @else {
-              <p class="mini">No has elegido un kit para esta emergencia. Elígelo en Planificar.</p>
+              <p class="mini">{{ t('flow.ayuda.noHasElegidoUn') }}</p>
             }
           }
           @if (orderedPoints().length) {
-            <p><b>Punto de encuentro</b></p>
+            <p><b>{{ t('flow.etiqueta.puntoDeEncuentro') }}</b></p>
             @for (p of orderedPoints(); track p.id) {
               <label class="chk">
                 <input type="radio" name="punto" [checked]="store.state().goingTo === p.id" (change)="store.setGoingTo(p.id)">
                 <span><b>{{ p.name }}</b>
-                  @if (none.points.includes(p.id)) { <span class="chip ok">Recomendado</span> }
+                  @if (none.points.includes(p.id)) { <span class="chip ok">{{ t('flow.texto.recomendado') }}</span> }
                   @if (p.notes) { <br><span class="mini">{{ p.notes }}</span> }
                 </span>
               </label>
             }
           } @else {
-            <p class="mini">No has definido puntos de encuentro. Puedes hacerlo en Hoy › Preparación › Fase 1.</p>
+            <p class="mini">{{ t('flow.ayuda.noHasDefinidoPuntos') }}</p>
           }
         </div>
       }
@@ -100,18 +100,18 @@ import { NotifySend } from './notify-send';
         </div>
       }
       @if (notices().length && !store.state().me.trim()) {
-        <p class="mini">Escribe tu nombre en Hoy › Preparación › Fase 1 para firmar los avisos.</p>
+        <p class="mini">{{ t('flow.ayuda.escribeTuNombreEn') }}</p>
       }
 
       @if (isAlert()) {
-        <button class="big red" (click)="escalate(none.id)">Ya ha ocurrido<small>Pasar a Emergencia</small></button>
+        <button class="big red" (click)="escalate(none.id)">{{ t('flow.boton.yaHaOcurrido') }}<small>{{ t('flow.ayuda.pasarAEmergencia') }}</small></button>
       }
-      <button class="big grn" (click)="finish()">{{ isAlert() ? 'Falsa alarma' : 'Ha terminado' }}<small>Volver a normalidad</small></button>
+      <button class="big grn" (click)="finish()">{{ isAlert() ? t('flow.texto.falsaAlarma') : t('flow.texto.haTerminado') }}<small>{{ t('flow.ayuda.volverANormalidad') }}</small></button>
     } @else {
       <div class="status">
-        <div class="k">{{ label() }} · PASO 1 DE 2</div>
-        <h1>{{ isAlert() ? '¿Qué está pasando?' : '¿Qué ha pasado?' }}</h1>
-        <div>Elige lo más parecido. Los pasos dependen de la emergencia.</div>
+        <div class="k">{{ t('flow.texto.paso1De2', { p0: label() }) }}</div>
+        <h1>{{ isAlert() ? t('flow.texto.queEstaPasando') : t('flow.texto.queHaPasado') }}</h1>
+        <div>{{ t('flow.texto.eligeLoMasParecido') }}</div>
       </div>
       <div class="rows">
         @for (x of mine(); track x.id) {
@@ -119,18 +119,19 @@ import { NotifySend } from './notify-send';
         }
       </div>
       @if (others().length) {
-        <h2>Otras emergencias</h2>
+        <h2>{{ t('flow.subtitulo.otrasEmergencias') }}</h2>
         <div class="rows">
           @for (x of others(); track x.id) {
             <button class="r go" (click)="pick(x.id)"><span class="e"><app-ic [name]="x.icon" /></span><span class="tx">{{ x.name }}<small>{{ x.summary }}</small></span></button>
           }
         </div>
       }
-      <button class="big grn" (click)="finish()">{{ isAlert() ? 'Falsa alarma' : 'Ha terminado' }}<small>Volver a normalidad</small></button>
+      <button class="big grn" (click)="finish()">{{ isAlert() ? t('flow.texto.falsaAlarma') : t('flow.texto.haTerminado') }}<small>{{ t('flow.ayuda.volverANormalidad') }}</small></button>
     }
   `,
 })
 export class FlowScreen {
+  protected readonly t = t;
   protected readonly store = inject(Store);
   protected readonly ui = inject(Ui);
   protected readonly mkey = materialKey;
@@ -175,7 +176,7 @@ export class FlowScreen {
     const g = this.goingTo();
     const modo = this.isAlert() ? 'Alerta' : 'Emergencia';
     const ctx = (fase: string) => ({
-      nombre: s.me.trim() || 'un familiar', modo, emergencia: e.name, fase,
+      nombre: s.me.trim() || t('flow.texto.unFamiliar'), modo, emergencia: e.name, fase,
       punto: g ? (g.notes ? `${g.name} (${g.notes})` : g.name) : '',
     });
     const out: { title: string; text: string }[] = [];
@@ -183,22 +184,22 @@ export class FlowScreen {
     if (p?.notify) {
       const first = this.idx() === 0;
       out.push({
-        title: first ? `Avisar de que has activado el modo ${modo}` : `Avisar de la fase «${p.name}»`,
+        title: first ? t('flow.mensaje.avisarModo', { p0: modo }) : t('flow.mensaje.avisarFase', { p0: p.name }),
         text: renderNotice(p.message || (first ? s.notices.activar : s.notices.fase), ctx(p.name)),
       });
     }
     if (!this.isAlert() && g && e.leaveNotify) {
-      out.push({ title: 'Avisar del punto de encuentro', text: renderNotice(e.leaveMessage || s.notices.punto, ctx(p?.name ?? '')) });
+      out.push({ title: t('flow.titulo.avisarDelPuntoDe'), text: renderNotice(e.leaveMessage || s.notices.punto, ctx(p?.name ?? '')) });
     }
     return out;
   });
 
   protected readonly leave = computed(() => {
     const s = this.store.state();
-    let t = this.e()?.leave ?? '';
+    let txt = this.e()?.leave ?? '';
     if (highFloor(s) && s.hh.movred > 0)
-      t += ' Con movilidad reducida en un piso alto, acuerda con antelación quién ayuda a bajar.';
-    return t;
+      txt += ' ' + t('flow.texto.conMovilidadReducidaEn');
+    return txt;
   });
 
   protected pick(id: string): void {

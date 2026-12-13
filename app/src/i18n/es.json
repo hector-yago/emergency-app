@@ -17,7 +17,10 @@
     }
   },
   "app": {
-    "marca": { "nombre": "Emergency", "sufijo": "App" },
+    "marca": {
+      "nombre": "Emergency",
+      "sufijo": "App"
+    },
     "nav": {
       "etiqueta": "Secciones",
       "hoy": "Hoy",
@@ -30,9 +33,18 @@
     },
     "modo": {
       "titulo": "Modo de la app",
-      "prep": { "nombre": "Preparación", "pista": "Todo en calma" },
-      "alerta": { "nombre": "Alerta", "pista": "Hay un aviso o riesgo próximo" },
-      "emergencia": { "nombre": "Emergencia", "pista": "Está ocurriendo" }
+      "prep": {
+        "nombre": "Preparación",
+        "pista": "Todo en calma"
+      },
+      "alerta": {
+        "nombre": "Alerta",
+        "pista": "Hay un aviso o riesgo próximo"
+      },
+      "emergencia": {
+        "nombre": "Emergencia",
+        "pista": "Está ocurriendo"
+      }
     },
     "estado": {
       "bateria": "Batería {pct} %",
@@ -55,6 +67,165 @@
       "luz": "LINTERNA",
       "ayuda": "Luz de pantalla: sube el brillo al máximo. Esta aplicación web no puede encender el flash del móvil en iPhone.",
       "apagar": "Apagar"
+    }
+  },
+  "prep": {
+    "boton": {
+      "atras": "← Atrás",
+      "anadir": "Añadir",
+      "imprimirTarjeta": "Imprimir tarjeta",
+      "verYCambiarLas": "Ver y cambiar las fases en Planificar",
+      "faseAnterior": "← Fase anterior",
+      "faseSiguiente": "Fase siguiente →",
+      "activarAlerta": "Activar Alerta"
+    },
+    "texto": {
+      "hoyPreparacionFase": "Hoy › Preparación › Fase {p0}",
+      "deAquiSalenLas": "De aquí salen las cantidades de los kits y los consejos.",
+      "seUsaParaAdaptar": "Se usa para adaptar los consejos y los kits (escaleras sin ascensor, gas…).",
+      "planta": "Planta",
+      "tengoCoche": "Tengo coche",
+      "hayQueSalirDe": "Hay que salir de casa y no has elegido ningún kit. No se puede completar hasta que lo elijas.",
+      "preparacion": "PREPARACIÓN",
+      "cuentanosComoSoisMarca": "Cuéntanos cómo sois. Marca cada apartado como completado cuando lo tengas.",
+      "materialQueSirveEn": "Material que sirve en cualquier emergencia. Esta fase se completa al tener todo el kit de 72 h; los demás kits son opcionales.",
+      "revisaCadaEmergenciaDe": "Revisa cada emergencia de tu plan y márcala como revisada. Las fases se definen en Planificar.",
+      "noHayEmergenciasEn": "No hay emergencias en tu plan. Añádelas en Planificar.",
+      "elegirKitEnPlanificar": "Elegir kit en Planificar",
+      "cambiarEnPlanificar": "Cambiar en Planificar",
+      "completadoPulsaParaDeshacer": "Completado (pulsa para deshacer)",
+      "eligeUnKitPara": "Elige un kit para poder completarla",
+      "marcarComoCompletado": "Marcar como completado",
+      "completo": "Completo",
+      "pendiente": "Pendiente",
+      "faltaKit": "Falta kit"
+    },
+    "titulo": {
+      "miHogar": "Mi hogar",
+      "vivienda": "Vivienda",
+      "puntosDeEncuentro": "Puntos de encuentro",
+      "tarjetaDeEmergencia": "Tarjeta de emergencia",
+      "tuHogarEstaAl": "Tu hogar está al {p0} %",
+      "quienAvisaAQuien": "¿Quién avisa a quién?",
+      "salidaAsistida": "Salida asistida",
+      "datosPersonales": "Datos personales",
+      "sanidadYSeguro": "Sanidad y seguro",
+      "contactosDeEmergencia": "Contactos de emergencia"
+    },
+    "aria": {
+      "tipoDeVivienda": "Tipo de vivienda",
+      "unaPlantaMenos": "Una planta menos",
+      "unaPlantaMas": "Una planta más",
+      "nombreDelPunto": "Nombre del punto",
+      "direccionOIndicaciones": "Dirección o indicaciones",
+      "nombreNuevoPunto": "Nombre nuevo punto",
+      "indicacionesNuevoPunto": "Indicaciones nuevo punto",
+      "fasesDePreparacion": "Fases de preparación",
+      "menos": "Menos {p0}",
+      "mas": "Más {p0}",
+      "quitar": "Quitar {p0}"
+    },
+    "subtitulo": {
+      "tenEnCuenta": "Ten en cuenta",
+      "hasOidoAlgo": "¿Has oído algo?"
+    },
+    "etiqueta": {
+      "tuNombre": "Tu nombre",
+      "fases": "Fases",
+      "salirDeCasa": "Salir de casa",
+      "kitParaLlevar": "Kit para llevar:",
+      "materialEspecifico": "Material específico",
+      "todaLaInformacionEsta": "Toda la información está completada",
+      "fase": "Fase {p0}",
+      "nombreYApellidos": "Nombre y apellidos",
+      "fechaDeNacimiento": "Fecha de nacimiento",
+      "grupoSanguineo": "Grupo sanguíneo",
+      "medicacionHabitualYDosis": "Medicación habitual (y dosis)",
+      "enfermedadesOCondiciones": "Enfermedades o condiciones",
+      "productosDeApoyo": "Productos de apoyo",
+      "tarjetaSanitariaSeguroY": "Tarjeta sanitaria, seguro y médico de cabecera",
+      "aQuienAvisarNombre": "A quién avisar (nombre y teléfono)",
+      "otrasNotasUtiles": "Otras notas útiles"
+    },
+    "campo": {
+      "comoTeLlamaTu": "Cómo te llama tu familia",
+      "nombrePEjCasa": "Nombre (p. ej. Casa de la abuela)"
+    },
+    "ayuda": {
+      "firmaLosAvisosA": "Firma los avisos a la familia («Soy …»), que se envían con el menú de compartir de tu móvil.",
+      "anadeAlMenosUn": "Añade al menos un punto (portal, casa de un familiar, plaza…).",
+      "enPlanificarEligesQue": "En Planificar eliges qué puntos propone cada emergencia.",
+      "alerta": "Alerta · {p0}{p1}",
+      "emergencia": "Emergencia · {p0}{p1}",
+      "sinFasesDefinidas": "Sin fases definidas.",
+      "enEstaEmergenciaNo": "En esta emergencia no está previsto salir de casa.",
+      "noHasAnadidoMaterial": "No has añadido material específico. Puedes hacerlo en Planificar.",
+      "ajustesCopiaDeDatos": "{p0} Ajustes › Copia de datos.",
+      "revisaTuPlanDe": "Revisa tu plan de vez en cuando: si cambia tu hogar, vuelve a la fase que corresponda.",
+      "siguientePaso": "Siguiente paso",
+      "completa": "Completa",
+      "deAlertaDeEmergencia": "{p0} de alerta · {p1} de emergencia",
+      "tePreguntareQueOcurre": "Te preguntaré qué ocurre",
+      "ordenDeAvisosY": "Orden de avisos y qué hacer sin cobertura (p. ej. mensaje «estamos bien» y acudir al punto 2 a las 18:00).",
+      "quienAyudaAQuien": "Quién ayuda a quién, trayecto corto, ayudas de apoyo, vecino de confianza…",
+      "pEjA": "p. ej. A+",
+      "medicamentosAlimentosLatex": "Medicamentos, alimentos, látex…",
+      "diabetesEpilepsiaMarcapasos": "Diabetes, epilepsia, marcapasos…",
+      "bastonAudifonoOxigenoGafas": "Bastón, audífono, oxígeno, gafas…",
+      "mascotasLlavesIndicacionesPara": "Mascotas, llaves, indicaciones para los equipos de rescate…"
+    },
+    "mensaje": {
+      "fase1Completa": "Fase 1: completa «{p0}»",
+      "fase2Faltan": "Fase 2: te faltan {p0} elementos del kit",
+      "fase3EligeKit": "Fase 3: elige un kit para «{p0}»",
+      "fase3Revisa": "Fase 3: revisa «{p0}»"
+    }
+  },
+  "flow": {
+    "boton": {
+      "cambiar": "← Cambiar",
+      "yaHaOcurrido": "Ya ha ocurrido"
+    },
+    "texto": {
+      "paso2De2": "{p0} · PASO 2 DE 2",
+      "estaFaseNoTiene": "Esta fase no tiene pasos todavía. Defínelos en Planificar.",
+      "puedesAnadirlasEnPlanificar": "{p0} Puedes añadirlas en Planificar.",
+      "recomendado": "Recomendado",
+      "paso1De2": "{p0} · PASO 1 DE 2",
+      "eligeLoMasParecido": "Elige lo más parecido. Los pasos dependen de la emergencia.",
+      "falsaAlarma": "Falsa alarma",
+      "haTerminado": "Ha terminado",
+      "queEstaPasando": "¿Qué está pasando?",
+      "queHaPasado": "¿Qué ha pasado?",
+      "unFamiliar": "un familiar",
+      "conMovilidadReducidaEn": "Con movilidad reducida en un piso alto, acuerda con antelación quién ayuda a bajar."
+    },
+    "etiqueta": {
+      "cuandoEmpieza": "Cuándo empieza:",
+      "tenEnCuenta": "Ten en cuenta:",
+      "hayQueSalir": "¿Hay que salir?",
+      "puntoDeEncuentro": "Punto de encuentro"
+    },
+    "subtitulo": {
+      "materialDeEstaEmergencia": "Material de esta emergencia",
+      "otrasEmergencias": "Otras emergencias"
+    },
+    "resumen": {
+      "verQueLleva": "Ver qué lleva ({p0})"
+    },
+    "ayuda": {
+      "noHasElegidoUn": "No has elegido un kit para esta emergencia. Elígelo en Planificar.",
+      "noHasDefinidoPuntos": "No has definido puntos de encuentro. Puedes hacerlo en Hoy › Preparación › Fase 1.",
+      "escribeTuNombreEn": "Escribe tu nombre en Hoy › Preparación › Fase 1 para firmar los avisos.",
+      "pasarAEmergencia": "Pasar a Emergencia",
+      "volverANormalidad": "Volver a normalidad"
+    },
+    "titulo": {
+      "avisarDelPuntoDe": "Avisar del punto de encuentro"
+    },
+    "mensaje": {
+      "avisarModo": "Avisar de que has activado el modo {p0}",
+      "avisarFase": "Avisar de la fase «{p0}»"
     }
   }
 }

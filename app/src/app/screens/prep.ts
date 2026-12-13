@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { t } from '../core/i18n';
 import { backupMessage, backupOverdueDays } from '../core/backup';
 import { HH_FIELDS, HOMES, hhSummary, hogarTips } from '../core/content';
 import { Emergency, emergencyById, materialKey, needsKit } from '../core/emergencies';
@@ -17,81 +18,81 @@ import { KitsScreen } from './kits';
   imports: [Ic, KitsScreen],
   template: `
     @if (ui.section(); as sec) {
-      <div class="crumb"><button class="btn ghost small" (click)="ui.section.set(null)">← Atrás</button>
-        <span class="muted">Hoy › Preparación › Fase {{ phase() }}</span></div>
+      <div class="crumb"><button class="btn ghost small" (click)="ui.section.set(null)">{{ t('prep.boton.atras') }}</button>
+        <span class="muted">{{ t('prep.texto.hoyPreparacionFase', { p0: phase() }) }}</span></div>
 
       @switch (sec) {
         @case ('hogar') {
-          <h1><app-ic name="users" /> Mi hogar</h1>
-          <p class="muted">De aquí salen las cantidades de los kits y los consejos.</p>
+          <h1><app-ic name="users" /> {{ t('prep.titulo.miHogar') }}</h1>
+          <p class="muted">{{ t('prep.texto.deAquiSalenLas') }}</p>
           <div class="card">
             @for (f of fields; track f.key) {
               <div class="row sb pad">
                 <span><app-ic [name]="f.icon" [size]="16" /> {{ f.label }}</span>
                 <span class="stepper">
-                  <button (click)="store.changeHousehold(f.key, -1)" [attr.aria-label]="'Menos ' + f.label">−</button>
+                  <button (click)="store.changeHousehold(f.key, -1)" [attr.aria-label]="t('prep.aria.menos', { p0: f.label })">−</button>
                   <b>{{ store.state().hh[f.key] }}</b>
-                  <button (click)="store.changeHousehold(f.key, 1)" [attr.aria-label]="'Más ' + f.label">+</button>
+                  <button (click)="store.changeHousehold(f.key, 1)" [attr.aria-label]="t('prep.aria.mas', { p0: f.label })">+</button>
                 </span>
               </div>
             }
           </div>
         }
         @case ('vivienda') {
-          <h1><app-ic name="building" /> Vivienda</h1>
-          <p class="muted">Se usa para adaptar los consejos y los kits (escaleras sin ascensor, gas…).</p>
+          <h1><app-ic name="building" /> {{ t('prep.titulo.vivienda') }}</h1>
+          <p class="muted">{{ t('prep.texto.seUsaParaAdaptar') }}</p>
           <div class="card">
-            <div class="steps" aria-label="Tipo de vivienda">
+            <div class="steps" [attr.aria-label]="t('prep.aria.tipoDeVivienda')">
               @for (h of homes; track h.id) {
                 <button [class.on]="store.state().home === h.id" (click)="store.setHome(h.id)">{{ h.label }}</button>
               }
             </div>
             @if (store.state().home === 'piso') {
               <div class="row sb pad">
-                <span>Planta</span>
+                <span>{{ t('prep.texto.planta') }}</span>
                 <span class="stepper">
-                  <button (click)="store.setFloor(-1)" aria-label="Una planta menos">−</button>
+                  <button (click)="store.setFloor(-1)" [attr.aria-label]="t('prep.aria.unaPlantaMenos')">−</button>
                   <b>{{ store.state().floor }}</b>
-                  <button (click)="store.setFloor(1)" aria-label="Una planta más">+</button>
+                  <button (click)="store.setFloor(1)" [attr.aria-label]="t('prep.aria.unaPlantaMas')">+</button>
                 </span>
               </div>
             }
             <label class="chk">
               <input type="checkbox" [checked]="store.state().car" (change)="store.setCar($any($event.target).checked)">
-              <span><app-ic name="car" [size]="16" /> Tengo coche</span>
+              <span><app-ic name="car" [size]="16" /> {{ t('prep.texto.tengoCoche') }}</span>
             </label>
           </div>
           @if (tips().length) {
-            <h2>Ten en cuenta</h2>
-            <div class="card">@for (t of tips(); track t) { <p class="mini">• {{ t }}</p> }</div>
+            <h2>{{ t('prep.subtitulo.tenEnCuenta') }}</h2>
+            <div class="card">@for (tip of tips(); track tip) { <p class="mini">• {{ tip }}</p> }</div>
           }
         }
         @case ('contactos') {
-          <h1><app-ic name="pin" /> Puntos de encuentro</h1>
+          <h1><app-ic name="pin" /> {{ t('prep.titulo.puntosDeEncuentro') }}</h1>
           <div class="card">
-            <label for="p-me"><b>Tu nombre</b></label>
-            <input class="in" id="p-me" maxlength="60" placeholder="Cómo te llama tu familia" [value]="store.state().me"
+            <label for="p-me"><b>{{ t('prep.etiqueta.tuNombre') }}</b></label>
+            <input class="in" id="p-me" maxlength="60" [placeholder]="t('prep.campo.comoTeLlamaTu')" [value]="store.state().me"
               (change)="store.setMe($any($event.target).value)">
-            <p class="mini">Firma los avisos a la familia («Soy …»), que se envían con el menú de compartir de tu móvil.</p>
+            <p class="mini">{{ t('prep.ayuda.firmaLosAvisosA') }}</p>
           </div>
 
-          <h2>Puntos de encuentro</h2>
+          <h2>{{ t('prep.titulo.puntosDeEncuentro') }}</h2>
           <div class="card">
             @for (p of store.state().points; track p.id) {
               <div class="rowin">
-                <input class="in" [value]="p.name" aria-label="Nombre del punto" maxlength="60" (change)="store.updatePoint(p.id, { name: $any($event.target).value })">
-                <input class="in" [value]="p.notes" aria-label="Dirección o indicaciones" placeholder="Dirección o indicaciones" maxlength="500" (change)="store.updatePoint(p.id, { notes: $any($event.target).value })">
-                <button class="btn ghost small danger" (click)="store.deletePoint(p.id)" [attr.aria-label]="'Quitar ' + p.name">✕</button>
+                <input class="in" [value]="p.name" [attr.aria-label]="t('prep.aria.nombreDelPunto')" maxlength="60" (change)="store.updatePoint(p.id, { name: $any($event.target).value })">
+                <input class="in" [value]="p.notes" [attr.aria-label]="t('prep.aria.direccionOIndicaciones')" [placeholder]="t('prep.aria.direccionOIndicaciones')" maxlength="500" (change)="store.updatePoint(p.id, { notes: $any($event.target).value })">
+                <button class="btn ghost small danger" (click)="store.deletePoint(p.id)" [attr.aria-label]="t('prep.aria.quitar', { p0: p.name })">✕</button>
               </div>
             } @empty {
-              <p class="mini">Añade al menos un punto (portal, casa de un familiar, plaza…).</p>
+              <p class="mini">{{ t('prep.ayuda.anadeAlMenosUn') }}</p>
             }
             <div class="rowin mt">
-              <input class="in" #pn maxlength="60" placeholder="Nombre (p. ej. Casa de la abuela)" aria-label="Nombre nuevo punto">
-              <input class="in" #pt maxlength="500" placeholder="Dirección o indicaciones" aria-label="Indicaciones nuevo punto">
-              <button class="btn small" (click)="addPoint(pn, pt)">Añadir</button>
+              <input class="in" #pn maxlength="60" [placeholder]="t('prep.campo.nombrePEjCasa')" [attr.aria-label]="t('prep.aria.nombreNuevoPunto')">
+              <input class="in" #pt maxlength="500" [placeholder]="t('prep.aria.direccionOIndicaciones')" [attr.aria-label]="t('prep.aria.indicacionesNuevoPunto')">
+              <button class="btn small" (click)="addPoint(pn, pt)">{{ t('prep.boton.anadir') }}</button>
             </div>
-            <p class="mini">En Planificar eliges qué puntos propone cada emergencia.</p>
+            <p class="mini">{{ t('prep.ayuda.enPlanificarEligesQue') }}</p>
           </div>
 
           @for (p of contactFields; track p.field) {
@@ -103,7 +104,7 @@ import { KitsScreen } from './kits';
           }
         }
         @case ('tarjeta') {
-          <h1><app-ic name="idcard" /> Tarjeta de emergencia</h1>
+          <h1><app-ic name="idcard" /> {{ t('prep.titulo.tarjetaDeEmergencia') }}</h1>
           @for (g of cardGroups; track g.title) {
             <h2>{{ g.title }}</h2>
             <div class="card">
@@ -119,33 +120,33 @@ import { KitsScreen } from './kits';
               }
             </div>
           }
-          <button class="btn ghost mt" (click)="print()">Imprimir tarjeta</button>
+          <button class="btn ghost mt" (click)="print()">{{ t('prep.boton.imprimirTarjeta') }}</button>
         }
         @default {
           @if (emergency(); as e) {
             <h1><app-ic [name]="e.icon" /> {{ e.name }}</h1>
             <p class="muted">{{ e.summary }}</p>
             <div class="card">
-              <b>Fases</b>
-              @for (p of e.alerta; track p.id) { <p class="mini"><app-ic name="alert" [size]="16" /> Alerta · {{ p.name }}{{ p.when ? ': ' + p.when : '' }}</p> }
-              @for (p of e.emergencia; track p.id) { <p class="mini"><app-ic name="siren" [size]="16" /> Emergencia · {{ p.name }}{{ p.when ? ': ' + p.when : '' }}</p> }
-              @if (!e.alerta.length && !e.emergencia.length) { <p class="mini">Sin fases definidas.</p> }
-              <button class="btn ghost mt" (click)="edit(e.id)">Ver y cambiar las fases en Planificar</button>
+              <b>{{ t('prep.etiqueta.fases') }}</b>
+              @for (p of e.alerta; track p.id) { <p class="mini"><app-ic name="alert" [size]="16" /> {{ t('prep.ayuda.alerta', { p0: p.name, p1: p.when ? ': ' + p.when : '' }) }}</p> }
+              @for (p of e.emergencia; track p.id) { <p class="mini"><app-ic name="siren" [size]="16" /> {{ t('prep.ayuda.emergencia', { p0: p.name, p1: p.when ? ': ' + p.when : '' }) }}</p> }
+              @if (!e.alerta.length && !e.emergencia.length) { <p class="mini">{{ t('prep.ayuda.sinFasesDefinidas') }}</p> }
+              <button class="btn ghost mt" (click)="edit(e.id)">{{ t('prep.boton.verYCambiarLas') }}</button>
             </div>
             <div class="card">
-              <b>Salir de casa</b>
+              <b>{{ t('prep.etiqueta.salirDeCasa') }}</b>
               <p class="mini">{{ e.leave }}</p>
               @if (!e.leaveNeeded) {
-                <p class="mini">En esta emergencia no está previsto salir de casa.</p>
+                <p class="mini">{{ t('prep.ayuda.enEstaEmergenciaNo') }}</p>
               } @else if (kitOf(e); as k) {
-                <p><b>Kit para llevar: <app-ic [name]="k.icon" [size]="16" /> {{ k.label }}</b></p>
+                <p><b>{{ t('prep.etiqueta.kitParaLlevar') }} <app-ic [name]="k.icon" [size]="16" /> {{ k.label }}</b></p>
               } @else {
-                <p class="ojo">Hay que salir de casa y no has elegido ningún kit. No se puede completar hasta que lo elijas.</p>
+                <p class="ojo">{{ t('prep.texto.hayQueSalirDe') }}</p>
               }
-              <button class="btn ghost mt" (click)="edit(e.id)">{{ e.leaveNeeded && !e.kit ? 'Elegir kit en Planificar' : 'Cambiar en Planificar' }}</button>
+              <button class="btn ghost mt" (click)="edit(e.id)">{{ e.leaveNeeded && !e.kit ? t('prep.texto.elegirKitEnPlanificar') : t('prep.texto.cambiarEnPlanificar') }}</button>
             </div>
             <div class="card">
-              <b>Material específico</b>
+              <b>{{ t('prep.etiqueta.materialEspecifico') }}</b>
               @if (e.material.length) {
                 @for (m of e.material; track $index) {
                   <label class="chk" [class.done]="store.state().checks[mkey(e.id, $index)]">
@@ -155,7 +156,7 @@ import { KitsScreen } from './kits';
                   </label>
                 }
               } @else {
-                <p class="mini">No has añadido material específico. Puedes hacerlo en Planificar.</p>
+                <p class="mini">{{ t('prep.ayuda.noHasAnadidoMaterial') }}</p>
               }
             </div>
           }
@@ -164,78 +165,79 @@ import { KitsScreen } from './kits';
 
       <button class="btn mt" [class.ghost]="done(sec)" [disabled]="blocked()" (click)="toggleDone(sec)">
         @if (done(sec)) { <app-ic name="check" [size]="16" /> }
-        {{ done(sec) ? 'Completado (pulsa para deshacer)' : blocked() ? 'Elige un kit para poder completarla' : 'Marcar como completado' }}
+        {{ done(sec) ? t('prep.texto.completadoPulsaParaDeshacer') : blocked() ? t('prep.texto.eligeUnKitPara') : t('prep.texto.marcarComoCompletado') }}
       </button>
     } @else {
       @if (overdue(); as d) {
-        <div class="card"><span class="mini">{{ msg(d) }} Ajustes › Copia de datos.</span></div>
+        <div class="card"><span class="mini">{{ t('prep.ayuda.ajustesCopiaDeDatos', { p0: msg(d) }) }}</span></div>
       }
       <div class="status">
-        <div class="k">PREPARACIÓN</div>
-        <h1>Tu hogar está al {{ overall().pct }} %</h1>
+        <div class="k">{{ t('prep.texto.preparacion') }}</div>
+        <h1>{{ t('prep.titulo.tuHogarEstaAl', { p0: overall().pct }) }}</h1>
         <div>{{ hhText() }}</div>
         <div class="bar"><i [style.width.%]="overall().pct"></i></div>
       </div>
 
       @if (overall().complete) {
-        <div class="card ok"><b>Toda la información está completada</b>
-          <p class="mini">Revisa tu plan de vez en cuando: si cambia tu hogar, vuelve a la fase que corresponda.</p></div>
+        <div class="card ok"><b>{{ t('prep.etiqueta.todaLaInformacionEsta') }}</b>
+          <p class="mini">{{ t('prep.ayuda.revisaTuPlanDe') }}</p></div>
       } @else if (next(); as n) {
         <button class="card next linkcard" (click)="n.go()">
-          <span class="mini">Siguiente paso</span><br><b>{{ n.text }}</b>
+          <span class="mini">{{ t('prep.ayuda.siguientePaso') }}</span><br><b>{{ n.text }}</b>
         </button>
       }
 
-      <div class="phases" role="tablist" aria-label="Fases de preparación">
+      <div class="phases" role="tablist" [attr.aria-label]="t('prep.aria.fasesDePreparacion')">
         @for (p of phases(); track p.id) {
           <button role="tab" [attr.aria-selected]="p.id === phase()" [class.on]="p.id === phase()" (click)="ui.prepPhase.set(p.id)">
-            <b>Fase {{ p.id }}</b><span>{{ p.title }}</span>
-            <small>@if (p.complete) { <app-ic name="check" [size]="16" /> Completa } @else { {{ p.done }} / {{ p.total }} }</small>
+            <b>{{ t('prep.etiqueta.fase', { p0: p.id }) }}</b><span>{{ p.title }}</span>
+            <small>@if (p.complete) { <app-ic name="check" [size]="16" /> {{ t('prep.ayuda.completa') }} } @else { {{ p.done }} / {{ p.total }} }</small>
           </button>
         }
       </div>
 
       @switch (phase()) {
         @case (1) {
-          <p class="muted">Cuéntanos cómo sois. Marca cada apartado como completado cuando lo tengas.</p>
+          <p class="muted">{{ t('prep.texto.cuentanosComoSoisMarca') }}</p>
           <div class="rows">
             @for (b of base; track b.key) {
               <button class="r go" (click)="ui.section.set(b.key)">
                 <span class="e"><app-ic [name]="b.icon" /></span><span class="tx">{{ b.title }}<small>{{ b.hint }}</small></span>
-                <span class="chip" [class.ok]="store.state().prep[b.key]">{{ store.state().prep[b.key] ? 'Completo' : 'Pendiente' }}</span>
+                <span class="chip" [class.ok]="store.state().prep[b.key]">{{ store.state().prep[b.key] ? t('prep.texto.completo') : t('prep.texto.pendiente') }}</span>
               </button>
             }
           </div>
         }
         @case (2) {
-          <p class="muted">Material que sirve en cualquier emergencia. Esta fase se completa al tener todo el kit de 72 h; los demás kits son opcionales.</p>
+          <p class="muted">{{ t('prep.texto.materialQueSirveEn') }}</p>
           <app-kits />
         }
         @case (3) {
-          <p class="muted">Revisa cada emergencia de tu plan y márcala como revisada. Las fases se definen en Planificar.</p>
+          <p class="muted">{{ t('prep.texto.revisaCadaEmergenciaDe') }}</p>
           <div class="rows">
             @for (e of mine(); track e.id) {
               <button class="r go" (click)="ui.section.set(e.id)">
-                <span class="e"><app-ic [name]="e.icon" /></span><span class="tx">{{ e.name }}<small>{{ e.alerta.length }} de alerta · {{ e.emergencia.length }} de emergencia</small></span>
+                <span class="e"><app-ic [name]="e.icon" /></span><span class="tx">{{ e.name }}<small>{{ t('prep.ayuda.deAlertaDeEmergencia', { p0: e.alerta.length, p1: e.emergencia.length }) }}</small></span>
                 <span class="chip" [class.ok]="isDone(e)" [class.w]="needsKit(e)">{{ status(e) }}</span>
               </button>
             }
           </div>
-          @if (!mine().length) { <p class="muted">No hay emergencias en tu plan. Añádelas en Planificar.</p> }
+          @if (!mine().length) { <p class="muted">{{ t('prep.texto.noHayEmergenciasEn') }}</p> }
         }
       }
 
       <div class="row sb mt">
-        <button class="btn ghost small" [disabled]="phase() === 1" (click)="ui.prepPhase.set(prev())">← Fase anterior</button>
-        <button class="btn ghost small" [disabled]="phase() === 3" (click)="ui.prepPhase.set(nextPhase())">Fase siguiente →</button>
+        <button class="btn ghost small" [disabled]="phase() === 1" (click)="ui.prepPhase.set(prev())">{{ t('prep.boton.faseAnterior') }}</button>
+        <button class="btn ghost small" [disabled]="phase() === 3" (click)="ui.prepPhase.set(nextPhase())">{{ t('prep.boton.faseSiguiente') }}</button>
       </div>
 
-      <h2>¿Has oído algo?</h2>
-      <button class="big amb" (click)="store.setMode('alerta')">Activar Alerta<small>Te preguntaré qué ocurre</small></button>
+      <h2>{{ t('prep.subtitulo.hasOidoAlgo') }}</h2>
+      <button class="big amb" (click)="store.setMode('alerta')">{{ t('prep.boton.activarAlerta') }}<small>{{ t('prep.ayuda.tePreguntareQueOcurre') }}</small></button>
     }
   `,
 })
 export class PrepScreen {
+  protected readonly t = t;
   protected readonly store = inject(Store);
   protected readonly ui = inject(Ui);
   protected readonly fields = HH_FIELDS;
@@ -244,31 +246,31 @@ export class PrepScreen {
   protected readonly homes = HOMES;
   protected readonly base = BASE_SECTIONS;
   protected readonly contactFields: { field: keyof PlanData; icon: IconName; title: string; hint: string }[] = [
-    { field: 'notify', icon: 'phone', title: '¿Quién avisa a quién?',
-      hint: 'Orden de avisos y qué hacer sin cobertura (p. ej. mensaje «estamos bien» y acudir al punto 2 a las 18:00).' },
-    { field: 'assist', icon: 'accessibility', title: 'Salida asistida',
-      hint: 'Quién ayuda a quién, trayecto corto, ayudas de apoyo, vecino de confianza…' },
+    { field: 'notify', icon: 'phone', title: t('prep.titulo.quienAvisaAQuien'),
+      hint: t('prep.ayuda.ordenDeAvisosY') },
+    { field: 'assist', icon: 'accessibility', title: t('prep.titulo.salidaAsistida'),
+      hint: t('prep.ayuda.quienAyudaAQuien') },
   ];
   protected readonly cardGroups: { title: string; fields: { key: CardField; label: string; hint: string; long?: boolean }[] }[] = [
-    { title: 'Datos personales', fields: [
-      { key: 'nombre', label: 'Nombre y apellidos', hint: '' },
-      { key: 'nacimiento', label: 'Fecha de nacimiento', hint: 'dd/mm/aaaa' },
+    { title: t('prep.titulo.datosPersonales'), fields: [
+      { key: 'nombre', label: t('prep.etiqueta.nombreYApellidos'), hint: '' },
+      { key: 'nacimiento', label: t('prep.etiqueta.fechaDeNacimiento'), hint: 'dd/mm/aaaa' },
     ] },
     { title: 'Salud', fields: [
-      { key: 'sangre', label: 'Grupo sanguíneo', hint: 'p. ej. A+' },
-      { key: 'alergias', label: 'Alergias', hint: 'Medicamentos, alimentos, látex…', long: true },
-      { key: 'medicacion', label: 'Medicación habitual (y dosis)', hint: '', long: true },
-      { key: 'enfermedades', label: 'Enfermedades o condiciones', hint: 'Diabetes, epilepsia, marcapasos…', long: true },
-      { key: 'ayudas', label: 'Productos de apoyo', hint: 'Bastón, audífono, oxígeno, gafas…', long: true },
+      { key: 'sangre', label: t('prep.etiqueta.grupoSanguineo'), hint: t('prep.ayuda.pEjA') },
+      { key: 'alergias', label: 'Alergias', hint: t('prep.ayuda.medicamentosAlimentosLatex'), long: true },
+      { key: 'medicacion', label: t('prep.etiqueta.medicacionHabitualYDosis'), hint: '', long: true },
+      { key: 'enfermedades', label: t('prep.etiqueta.enfermedadesOCondiciones'), hint: t('prep.ayuda.diabetesEpilepsiaMarcapasos'), long: true },
+      { key: 'ayudas', label: t('prep.etiqueta.productosDeApoyo'), hint: t('prep.ayuda.bastonAudifonoOxigenoGafas'), long: true },
     ] },
-    { title: 'Sanidad y seguro', fields: [
-      { key: 'sanidad', label: 'Tarjeta sanitaria, seguro y médico de cabecera', hint: '', long: true },
+    { title: t('prep.titulo.sanidadYSeguro'), fields: [
+      { key: 'sanidad', label: t('prep.etiqueta.tarjetaSanitariaSeguroY'), hint: '', long: true },
     ] },
-    { title: 'Contactos de emergencia', fields: [
-      { key: 'contactos', label: 'A quién avisar (nombre y teléfono)', hint: '', long: true },
+    { title: t('prep.titulo.contactosDeEmergencia'), fields: [
+      { key: 'contactos', label: t('prep.etiqueta.aQuienAvisarNombre'), hint: '', long: true },
     ] },
     { title: 'Otros', fields: [
-      { key: 'notas', label: 'Otras notas útiles', hint: 'Mascotas, llaves, indicaciones para los equipos de rescate…', long: true },
+      { key: 'notas', label: t('prep.etiqueta.otrasNotasUtiles'), hint: t('prep.ayuda.mascotasLlavesIndicacionesPara'), long: true },
     ] },
   ];
 
@@ -286,15 +288,15 @@ export class PrepScreen {
     const cur = currentPrepPhase(s);
     if (cur === 1) {
       const b = BASE_SECTIONS.find((x) => !s.prep[x.key])!;
-      return { text: `Fase 1: completa «${b.title}»`, go: () => this.ui.openPrep(1, b.key) };
+      return { text: t('prep.mensaje.fase1Completa', { p0: b.title }), go: () => this.ui.openPrep(1, b.key) };
     }
     if (cur === 2) {
       const p = prepPhases(s)[1];
-      return { text: `Fase 2: te faltan ${p.total - p.done} elementos del kit`, go: () => this.ui.openPrep(2) };
+      return { text: t('prep.mensaje.fase2Faltan', { p0: p.total - p.done }), go: () => this.ui.openPrep(2) };
     }
     if (cur === 3) {
       const e = planEmergencies(s).find((x) => !emergencyDone(s, x))!;
-      return { text: needsKit(e) ? `Fase 3: elige un kit para «${e.name}»` : `Fase 3: revisa «${e.name}»`, go: () => this.ui.openPrep(3, e.id) };
+      return { text: needsKit(e) ? t('prep.mensaje.fase3EligeKit', { p0: e.name }) : t('prep.mensaje.fase3Revisa', { p0: e.name }), go: () => this.ui.openPrep(3, e.id) };
     }
     return null;
   });
@@ -313,7 +315,7 @@ export class PrepScreen {
   }
 
   protected status(e: Emergency): string {
-    return needsKit(e) ? 'Falta kit' : this.isDone(e) ? 'Revisada' : 'Pendiente';
+    return needsKit(e) ? t('prep.texto.faltaKit') : this.isDone(e) ? 'Revisada' : 'Pendiente';
   }
 
   /** Una emergencia que exige salir de casa no se completa sin kit. */
