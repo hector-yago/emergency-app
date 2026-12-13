@@ -1,5 +1,5 @@
 import { DEFAULT_STATE, normalize } from './store';
-import { backupOverdueDays } from './backup';
+import { backupFileName, backupOverdueDays, madridDay } from './backup';
 
 describe('aviso de copia', () => {
   const day = 86_400_000;
@@ -20,5 +20,13 @@ describe('aviso de copia', () => {
     expect(normalize({ lastExport: 'x' }).lastExport).toBeNull();
     expect(normalize({ lastExport: Date.now() + 9e12 }).lastExport).toBeNull();
     expect(normalize({ lastExport: 1700000000000 }).lastExport).toBe(1700000000000);
+  });
+});
+describe('nombre de la copia', () => {
+  it('usa el día de Europe/Madrid, no el UTC', () => {
+    const t = Date.UTC(2026, 11, 13, 23, 30); // 00:30 del 14 en Madrid (invierno, UTC+1)
+    expect(madridDay(t)).toBe('2026-12-14');
+    expect(backupFileName('todo', t)).toBe('emergency-app-completa-2026-12-14.json');
+    expect(backupFileName('emergencias', Date.UTC(2026, 6, 1, 22, 30))).toBe('emergency-app-emergencias-2026-07-02.json');
   });
 });

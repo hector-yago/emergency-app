@@ -1,7 +1,8 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
-import { backupMessage, backupOverdueDays } from '../core/backup';
+import { backupFileName, backupMessage, backupOverdueDays } from '../core/backup';
 import { ImportScope, Store } from '../core/store';
 import { Ui } from '../core/ui';
+import { VERSION } from '../version';
 
 /** Ajustes: ahorro de batería y copia de datos (exportar / importar con alcance elegible). */
 @Component({
@@ -24,7 +25,7 @@ import { Ui } from '../core/ui';
 
     <div class="card">
       <b>💾 Copia de datos</b>
-      <p class="mini">Haz una copia de vez en cuando: algunos móviles borran los datos de las apps que no se usan en semanas. La copia completa contiene datos personales: guárdala en un lugar seguro.</p>
+      <p class="mini">Haz una copia de vez en cuando: algunos móviles eliminan los datos de las apps que no se usan en semanas. La copia completa contiene datos personales: guárdala en un lugar seguro.</p>
       <fieldset class="opts">
         <legend class="mini">¿Qué quieres exportar o importar?</legend>
         <label class="chk"><input type="radio" name="scope" [checked]="scope() === 'emergencias'" (change)="scope.set('emergencias')">
@@ -42,7 +43,7 @@ import { Ui } from '../core/ui';
 
     <div class="card">
       <b>🔒 Privacidad</b>
-      <p class="mini">Tu nombre, los puntos de encuentro, la tarjeta de emergencia y los datos del hogar se guardan solo en este dispositivo, para preparar tu plan y firmar los avisos. No se envían a ningún servidor ni a terceros. Se conservan hasta que los borres.</p>
+      <p class="mini">Tu nombre, los puntos de encuentro, la tarjeta de emergencia y los datos del hogar se guardan solo en este dispositivo, para preparar tu plan y firmar los avisos. No se envían a ningún servidor ni a terceros. Se conservan hasta que los elimines.</p>
     </div>
 
     <div class="card">
@@ -51,19 +52,25 @@ import { Ui } from '../core/ui';
     </div>
 
     <div class="card">
-      <b>🗑 Borrar mis datos</b>
+      <b>ℹ️ Versión</b>
+      <p class="mini">Versión {{ version }}</p>
+    </div>
+
+    <div class="card">
+      <b>🗑 Eliminar mis datos</b>
       <p class="mini">Elimina todo lo guardado en este dispositivo. No se puede deshacer.</p>
-      <button class="btn ghost danger" (click)="reset()">Borrar todos mis datos</button>
+      <button class="btn ghost danger" (click)="reset()">Eliminar todos mis datos</button>
     </div>
   `,
 })
 export class SettingsScreen {
   protected readonly store = inject(Store);
+  protected readonly version = VERSION;
   private readonly ui = inject(Ui);
   protected readonly persistText = computed(() => {
     switch (this.ui.persisted()) {
-      case 'concedido': return 'Datos protegidos: el navegador no los borrará por falta de espacio.';
-      case 'no-concedido': return 'Datos no protegidos: el navegador podría borrarlos si falta espacio. Instala la app en la pantalla de inicio y haz copias.';
+      case 'concedido': return 'Datos protegidos: el navegador no los eliminará por falta de espacio.';
+      case 'no-concedido': return 'Datos no protegidos: el navegador podría eliminarlos si falta espacio. Instala la app en la pantalla de inicio y haz copias.';
       case 'no-disponible': return 'Este navegador no permite proteger los datos. Haz copias con frecuencia.';
       default: return 'Comprobando…';
     }
@@ -78,7 +85,7 @@ export class SettingsScreen {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `emergency-app-${this.scope() === 'todo' ? 'completa' : 'emergencias'}-${new Date().toISOString().slice(0, 10)}.json`;
+    a.download = backupFileName(this.scope());
     a.click();
     URL.revokeObjectURL(url);
     if (this.scope() === 'todo') this.store.markExported();
@@ -95,9 +102,9 @@ export class SettingsScreen {
   }
 
   protected reset(): void {
-    if (confirm('¿Borrar todos los datos guardados en este dispositivo? No se puede deshacer.')) {
+    if (confirm('¿Eliminar todos los datos guardados en este dispositivo? No se puede deshacer.')) {
       this.store.resetAll();
-      this.msg.set('Datos borrados.');
+      this.msg.set('Datos eliminados.');
     }
   }
 }
