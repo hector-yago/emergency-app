@@ -1,3 +1,5 @@
+import { t } from './i18n';
+
 /** Mensajes para avisar a la familia. Sin servidor: la app prepara el texto y lo comparte con el menú de compartir del móvil. */
 
 export interface NoticeTemplates {
@@ -10,17 +12,17 @@ export interface NoticeTemplates {
 }
 
 export const DEFAULT_NOTICES: NoticeTemplates = {
-  activar: 'Soy {nombre}, he activado el modo {modo} de la emergencia {emergencia}.',
-  fase: 'Soy {nombre}: en la emergencia {emergencia} estoy en la fase «{fase}».',
-  punto: 'Soy {nombre}. Por la emergencia {emergencia} voy al punto de encuentro: {punto}.',
+  activar: t('notify.texto.soyNombreHeActivado'),
+  fase: t('notify.texto.soyNombreEnLa'),
+  punto: t('notify.texto.soyNombrePorLa'),
 };
 
 export const PLACEHOLDERS: { key: string; hint: string }[] = [
-  { key: '{nombre}', hint: 'tu nombre' },
-  { key: '{modo}', hint: 'Alerta o Emergencia' },
-  { key: '{emergencia}', hint: 'la emergencia' },
-  { key: '{fase}', hint: 'la fase actual' },
-  { key: '{punto}', hint: 'el punto de encuentro elegido' },
+  { key: '{nombre}', hint: t('notify.ayuda.tuNombre') },
+  { key: '{modo}', hint: t('notify.ayuda.alertaOEmergencia') },
+  { key: '{emergencia}', hint: t('notify.ayuda.laEmergencia') },
+  { key: '{fase}', hint: t('notify.ayuda.laFaseActual') },
+  { key: '{punto}', hint: t('notify.ayuda.elPuntoDeEncuentro') },
 ];
 
 export interface NoticeCtx {

@@ -7,6 +7,7 @@
 - Angular 22 (standalone, signals, PWA con ngsw), Vitest. Sin backend, cuentas ni telemetría. Capacitor (iOS/Android) después.
 - Arranque `iniciar.ps1`; en `app/`: `npm test`, `npm run lint` (pasarlo antes de entregar), `npm run build` + `npm run e2e` (sin red), `npm run test:shell`; publicar con `publicar-web.ps1`.
 - Estructura: `app/src/app/core` (modelos, kit, amenazas, emergencias, prep, store, content…) y `screens/` (prep, flow, planner, guides, settings, kits). Contenido de seguridad nuevo → `core/content.ts`.
+- Textos de interfaz en `app/src/i18n/es.json` con `t('área.pantalla.elemento')` (`core/i18n.ts`); colores y tamaños en `app/design-tokens.json` → `npm run tokens` genera `src/tokens.css` (sin literales de color). El contenido de seguridad con fuente (`core/content.ts`, `threats.ts`, `library.ts`, `plants.ts`, temporizadores de `tools.ts`) se queda en `core/` con sus `refs`.
 - Iconos: solo del catálogo `app/icons.json` (`npm run icons` → `core/icons.ts`) con `<app-ic>`; sin emoji en la interfaz (solo el que escribe el usuario). Esquema de datos versionado en `core/migrations.ts` (un paso N→N+1 por cambio, con fixture).
 
 ## Excepciones y decisiones cerradas (detalle en `docs/decisiones.md`)

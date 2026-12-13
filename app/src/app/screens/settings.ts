@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { t } from '../core/i18n';
 import { backupFileName, backupMessage, backupOverdueDays } from '../core/backup';
 import { Ic } from '../core/ic';
 import { ThemePref } from '../core/models';
@@ -13,86 +14,87 @@ import { VERSION } from '../version';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [Ic],
   template: `
-    <h1>Ajustes</h1>
+    <h1>{{ t('app.cabecera.ajustes') }}</h1>
 
     <div class="card">
       <div class="row sb">
-        <div><b><app-ic name="battery" /> Ahorro de batería</b><div class="mini">Negro puro, sin animaciones y texto grande. Útil en un apagón.</div></div>
+        <div><b><app-ic name="battery" /> {{ t('settings.etiqueta.ahorroDeBateria') }}</b><div class="mini">{{ t('settings.ayuda.negroPuroSinAnimaciones') }}</div></div>
         <button class="btn small" [class.ghost]="!store.state().saver" [attr.aria-pressed]="store.state().saver"
-          (click)="store.setSaver(!store.state().saver)">{{ store.state().saver ? 'Activado' : 'Desactivado' }}</button>
+          (click)="store.setSaver(!store.state().saver)">{{ store.state().saver ? t('settings.texto.activado') : t('settings.texto.desactivado') }}</button>
       </div>
     </div>
 
     <div class="card">
-      <b><app-ic name="contrast" /> Tema</b>
-      <div class="mini">Auto sigue el tema del sistema. El ahorro de batería siempre va en negro.</div>
-      <div class="chips" role="group" aria-label="Tema">
-        @for (t of themes; track t.id) {
-          <button [class.on]="store.state().theme === t.id" [attr.aria-pressed]="store.state().theme === t.id"
-            (click)="store.setTheme(t.id)">{{ t.label }}</button>
+      <b><app-ic name="contrast" /> {{ t('settings.etiqueta.tema') }}</b>
+      <div class="mini">{{ t('settings.ayuda.autoSigueElTema') }}</div>
+      <div class="chips" role="group" [attr.aria-label]="t('settings.etiqueta.tema')">
+        @for (th of themes; track th.id) {
+          <button [class.on]="store.state().theme === th.id" [attr.aria-pressed]="store.state().theme === th.id"
+            (click)="store.setTheme(th.id)">{{ th.label }}</button>
         }
       </div>
     </div>
 
     @if (overdue(); as d) {
-      <div class="card" role="alert"><b>Haz una copia</b><p class="mini">{{ msg2(d) }} Elige «Emergencias y datos de Hoy» y pulsa «Exportar copia».</p></div>
+      <div class="card" role="alert"><b>{{ t('settings.etiqueta.hazUnaCopia') }}</b><p class="mini">{{ t('settings.ayuda.eligeEmergenciasYDatos', { p0: msg2(d) }) }}</p></div>
     }
 
     <div class="card">
-      <b><app-ic name="save" /> Copia de datos</b>
-      <p class="mini">Haz una copia de vez en cuando: algunos móviles eliminan los datos de las apps que no se usan en semanas. La copia completa contiene datos personales: guárdala en un lugar seguro.</p>
+      <b><app-ic name="save" /> {{ t('settings.etiqueta.copiaDeDatos') }}</b>
+      <p class="mini">{{ t('settings.ayuda.hazUnaCopiaDe') }}</p>
       <fieldset class="opts">
-        <legend class="mini">¿Qué quieres exportar o importar?</legend>
+        <legend class="mini">{{ t('settings.ayuda.queQuieresExportarO') }}</legend>
         <label class="chk"><input type="radio" name="scope" [checked]="scope() === 'emergencias'" (change)="scope.set('emergencias')">
-          <span><b>Solo emergencias</b><br><span class="mini">Las fases definidas: emergencias editadas, las que has creado y tu plan. Sin datos personales.</span></span></label>
+          <span><b>{{ t('settings.etiqueta.soloEmergencias') }}</b><br><span class="mini">{{ t('settings.ayuda.lasFasesDefinidasEmergencias') }}</span></span></label>
         <label class="chk"><input type="radio" name="scope" [checked]="scope() === 'todo'" (change)="scope.set('todo')">
-          <span><b>Emergencias y datos de Hoy</b><br><span class="mini">Además: hogar, vivienda, puntos de encuentro, tarjeta, avance de la preparación y kits.</span></span></label>
+          <span><b>{{ t('settings.etiqueta.emergenciasYDatosDe') }}</b><br><span class="mini">{{ t('settings.ayuda.ademasHogarViviendaPuntos') }}</span></span></label>
       </fieldset>
       <div class="grid">
-        <button class="btn ghost" (click)="exportData()">Exportar copia</button>
-        <button class="btn ghost" (click)="file.click()">Importar copia</button>
+        <button class="btn ghost" (click)="exportData()">{{ t('settings.boton.exportarCopia') }}</button>
+        <button class="btn ghost" (click)="file.click()">{{ t('settings.boton.importarCopia') }}</button>
       </div>
       <input #file type="file" accept="application/json,.json" hidden (change)="importData($event)">
     </div>
 
     <div class="card">
-      <b><app-ic name="lock" /> Privacidad</b>
-      <p class="mini">Tu nombre, los puntos de encuentro, la tarjeta de emergencia y los datos del hogar se guardan solo en este dispositivo, para preparar tu plan y firmar los avisos. No se envían a ningún servidor ni a terceros. Se conservan hasta que los elimines.</p>
+      <b><app-ic name="lock" /> {{ t('settings.etiqueta.privacidad') }}</b>
+      <p class="mini">{{ t('settings.ayuda.tuNombreLosPuntos') }}</p>
     </div>
 
     <div class="card">
-      <b><app-ic name="drive" /> Almacenamiento</b>
+      <b><app-ic name="drive" /> {{ t('settings.etiqueta.almacenamiento') }}</b>
       <p class="mini" role="status">{{ persistText() }}</p>
     </div>
 
     <div class="card">
-      <b><app-ic name="info" /> Versión</b>
-      <p class="mini">Versión {{ version }}</p>
+      <b><app-ic name="info" /> {{ t('settings.etiqueta.version') }}</b>
+      <p class="mini">{{ t('settings.ayuda.version', { p0: version }) }}</p>
     </div>
 
     <div class="card">
-      <b><app-ic name="trash" /> Eliminar mis datos</b>
-      <p class="mini">Elimina todo lo guardado en este dispositivo. No se puede deshacer.</p>
-      <button class="btn ghost danger" (click)="reset()">Eliminar todos mis datos</button>
+      <b><app-ic name="trash" /> {{ t('settings.etiqueta.eliminarMisDatos') }}</b>
+      <p class="mini">{{ t('settings.ayuda.eliminaTodoLoGuardado') }}</p>
+      <button class="btn ghost danger" (click)="reset()">{{ t('settings.boton.eliminarTodosMisDatos') }}</button>
     </div>
   `,
 })
 export class SettingsScreen {
+  protected readonly t = t;
   protected readonly store = inject(Store);
   protected readonly version = VERSION;
   protected readonly themes: { id: ThemePref; label: string }[] = [
-    { id: 'auto', label: 'Auto' },
-    { id: 'light', label: 'Claro' },
-    { id: 'dark', label: 'Oscuro' },
+    { id: 'auto', label: t('settings.etiqueta.auto') },
+    { id: 'light', label: t('settings.etiqueta.claro') },
+    { id: 'dark', label: t('settings.etiqueta.oscuro') },
   ];
   private readonly ui = inject(Ui);
   private readonly dialogs = inject(Dialogs);
   protected readonly persistText = computed(() => {
     switch (this.ui.persisted()) {
-      case 'concedido': return 'Datos protegidos: el navegador no los eliminará por falta de espacio.';
-      case 'no-concedido': return 'Datos no protegidos: el navegador podría eliminarlos si falta espacio. Instala la app en la pantalla de inicio y haz copias.';
-      case 'no-disponible': return 'Este navegador no permite proteger los datos. Haz copias con frecuencia.';
-      default: return 'Comprobando…';
+      case 'concedido': return t('settings.texto.datosProtegidosElNavegador');
+      case 'no-concedido': return t('settings.texto.datosNoProtegidosEl');
+      case 'no-disponible': return t('settings.texto.esteNavegadorNoPermite');
+      default: return t('settings.texto.comprobando');
     }
   });
   protected readonly scope = signal<ImportScope>('emergencias');
@@ -108,23 +110,23 @@ export class SettingsScreen {
     a.click();
     URL.revokeObjectURL(url);
     if (this.scope() === 'todo') this.store.markExported();
-    this.dialogs.toast(this.scope() === 'todo' ? 'Copia completa exportada. Contiene datos personales.' : 'Emergencias exportadas.');
+    this.dialogs.toast(this.scope() === 'todo' ? t('settings.texto.copiaCompletaExportadaContiene') : t('settings.texto.emergenciasExportadas'));
   }
 
   protected async importData(ev: Event): Promise<void> {
     const input = ev.target as HTMLInputElement;
     const f = input.files?.[0];
     if (!f) return;
-    const err = f.size < 1_000_000 ? this.store.importJson(await f.text(), this.scope()) : 'El archivo es demasiado grande.';
+    const err = f.size < 1_000_000 ? this.store.importJson(await f.text(), this.scope()) : t('settings.texto.elArchivoEsDemasiado');
     if (err) this.dialogs.toast(err, 'error');
-    else this.dialogs.toast(this.scope() === 'todo' ? 'Copia importada: emergencias y datos de Hoy.' : 'Emergencias importadas. Tus datos de Hoy no se han tocado.');
+    else this.dialogs.toast(this.scope() === 'todo' ? t('settings.texto.copiaImportadaEmergenciasY') : t('settings.texto.emergenciasImportadasTusDatos'));
     input.value = '';
   }
 
   protected async reset(): Promise<void> {
-    if (await this.dialogs.confirm('Eliminar datos', 'Se eliminarán todos los datos guardados en este dispositivo. No se puede deshacer.', 'Eliminar todos mis datos')) {
+    if (await this.dialogs.confirm(t('settings.texto.eliminarDatos'), t('settings.texto.seEliminaranTodosLos'), t('settings.boton.eliminarTodosMisDatos'))) {
       this.store.resetAll();
-      this.dialogs.toast('Datos eliminados.');
+      this.dialogs.toast(t('settings.texto.datosEliminados'));
     }
   }
 }

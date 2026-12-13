@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, input, signal } from '@angular/core';
+import { t } from '../core/i18n';
 import { smsLink, telegramShareLink, whatsappLink } from '../core/notify';
 
 /** Envío de un aviso a la familia con el menú de compartir del móvil (WhatsApp, Telegram, SMS…). */
@@ -8,19 +9,20 @@ import { smsLink, telegramShareLink, whatsappLink } from '../core/notify';
   template: `
     <p class="msg">{{ text() }}</p>
     @if (canShare()) {
-      <button class="btn" (click)="share()">Compartir…</button>
+      <button class="btn" (click)="share()">{{ t('notifySend.boton.compartir') }}</button>
     } @else {
-      <p class="mini">Este dispositivo no tiene menú de compartir: elige una aplicación.</p>
+      <p class="mini">{{ t('notifySend.ayuda.esteDispositivoNoTiene') }}</p>
       <div class="grid">
-        <a class="btn ghost" [href]="wa()" target="_blank" rel="noopener noreferrer">WhatsApp</a>
-        <a class="btn ghost" [href]="tg()" target="_blank" rel="noopener noreferrer">Telegram</a>
-        <a class="btn ghost" [href]="sms()">SMS</a>
+        <a class="btn ghost" [href]="wa()" target="_blank" rel="noopener noreferrer">{{ t('notifySend.enlace.whatsapp') }}</a>
+        <a class="btn ghost" [href]="tg()" target="_blank" rel="noopener noreferrer">{{ t('notifySend.enlace.telegram') }}</a>
+        <a class="btn ghost" [href]="sms()">{{ t('notifySend.enlace.sms') }}</a>
       </div>
     }
-    <button class="btn ghost mt" (click)="copy()">{{ copied() ? 'Mensaje copiado' : 'Copiar mensaje' }}</button>
+    <button class="btn ghost mt" (click)="copy()">{{ copied() ? t('notifySend.texto.mensajeCopiado') : t('notifySend.texto.copiarMensaje') }}</button>
   `,
 })
 export class NotifySend {
+  protected readonly t = t;
   readonly text = input.required<string>();
   protected readonly copied = signal(false);
 

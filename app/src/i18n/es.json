@@ -546,5 +546,86 @@
       "sinFuenteOficialLocalizada": "Sin fuente oficial localizada{p0}. Contrástalo antes de fiarte.",
       "sinRespaldoOficialLeido": "Sin respaldo oficial leído: {p0}"
     }
+  },
+  "settings": {
+    "etiqueta": {
+      "ahorroDeBateria": "Ahorro de batería",
+      "tema": "Tema",
+      "hazUnaCopia": "Haz una copia",
+      "copiaDeDatos": "Copia de datos",
+      "soloEmergencias": "Solo emergencias",
+      "emergenciasYDatosDe": "Emergencias y datos de Hoy",
+      "privacidad": "Privacidad",
+      "almacenamiento": "Almacenamiento",
+      "version": "Versión",
+      "eliminarMisDatos": "Eliminar mis datos",
+      "auto": "Auto",
+      "claro": "Claro",
+      "oscuro": "Oscuro"
+    },
+    "ayuda": {
+      "negroPuroSinAnimaciones": "Negro puro, sin animaciones y texto grande. Útil en un apagón.",
+      "autoSigueElTema": "Auto sigue el tema del sistema. El ahorro de batería siempre va en negro.",
+      "eligeEmergenciasYDatos": "{p0} Elige «Emergencias y datos de Hoy» y pulsa «Exportar copia».",
+      "hazUnaCopiaDe": "Haz una copia de vez en cuando: algunos móviles eliminan los datos de las apps que no se usan en semanas. La copia completa contiene datos personales: guárdala en un lugar seguro.",
+      "queQuieresExportarO": "¿Qué quieres exportar o importar?",
+      "lasFasesDefinidasEmergencias": "Las fases definidas: emergencias editadas, las que has creado y tu plan. Sin datos personales.",
+      "ademasHogarViviendaPuntos": "Además: hogar, vivienda, puntos de encuentro, tarjeta, avance de la preparación y kits.",
+      "tuNombreLosPuntos": "Tu nombre, los puntos de encuentro, la tarjeta de emergencia y los datos del hogar se guardan solo en este dispositivo, para preparar tu plan y firmar los avisos. No se envían a ningún servidor ni a terceros. Se conservan hasta que los elimines.",
+      "version": "Versión {p0}",
+      "eliminaTodoLoGuardado": "Elimina todo lo guardado en este dispositivo. No se puede deshacer."
+    },
+    "boton": {
+      "exportarCopia": "Exportar copia",
+      "importarCopia": "Importar copia",
+      "eliminarTodosMisDatos": "Eliminar todos mis datos"
+    },
+    "texto": {
+      "activado": "Activado",
+      "desactivado": "Desactivado",
+      "datosProtegidosElNavegador": "Datos protegidos: el navegador no los eliminará por falta de espacio.",
+      "datosNoProtegidosEl": "Datos no protegidos: el navegador podría eliminarlos si falta espacio. Instala la app en la pantalla de inicio y haz copias.",
+      "esteNavegadorNoPermite": "Este navegador no permite proteger los datos. Haz copias con frecuencia.",
+      "comprobando": "Comprobando…",
+      "copiaCompletaExportadaContiene": "Copia completa exportada. Contiene datos personales.",
+      "emergenciasExportadas": "Emergencias exportadas.",
+      "elArchivoEsDemasiado": "El archivo es demasiado grande.",
+      "copiaImportadaEmergenciasY": "Copia importada: emergencias y datos de Hoy.",
+      "emergenciasImportadasTusDatos": "Emergencias importadas. Tus datos de Hoy no se han tocado.",
+      "eliminarDatos": "Eliminar datos",
+      "seEliminaranTodosLos": "Se eliminarán todos los datos guardados en este dispositivo. No se puede deshacer.",
+      "datosEliminados": "Datos eliminados."
+    }
+  },
+  "notifySend": {
+    "boton": {
+      "compartir": "Compartir…"
+    },
+    "ayuda": {
+      "esteDispositivoNoTiene": "Este dispositivo no tiene menú de compartir: elige una aplicación."
+    },
+    "enlace": {
+      "whatsapp": "WhatsApp",
+      "telegram": "Telegram",
+      "sms": "SMS"
+    },
+    "texto": {
+      "mensajeCopiado": "Mensaje copiado",
+      "copiarMensaje": "Copiar mensaje"
+    }
+  },
+  "notify": {
+    "texto": {
+      "soyNombreHeActivado": "Soy {nombre}, he activado el modo {modo} de la emergencia {emergencia}.",
+      "soyNombreEnLa": "Soy {nombre}: en la emergencia {emergencia} estoy en la fase «{fase}».",
+      "soyNombrePorLa": "Soy {nombre}. Por la emergencia {emergencia} voy al punto de encuentro: {punto}."
+    },
+    "ayuda": {
+      "tuNombre": "tu nombre",
+      "alertaOEmergencia": "Alerta o Emergencia",
+      "laEmergencia": "la emergencia",
+      "laFaseActual": "la fase actual",
+      "elPuntoDeEncuentro": "el punto de encuentro elegido"
+    }
   }
 }
