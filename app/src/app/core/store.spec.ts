@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { DEFAULT_STATE, STORAGE_KEY, Store, normalize } from './store';
+import { DEFAULT_STATE, SCHEMA_VERSION, STORAGE_KEY, Store, normalize } from './store';
 
 describe('normalize', () => {
   it('el tema es auto por defecto y solo acepta claro u oscuro', () => {
@@ -144,6 +144,6 @@ describe('Store: documento ilegible o de esquema más nuevo', () => {
     TestBed.tick();
     expect(localStorage.getItem(STORAGE_KEY + ':recuperado')).toBe('{roto');
     expect(store.loadProblem()).toBeNull();
-    expect(JSON.parse(localStorage.getItem(STORAGE_KEY)!).v).toBe(1);
+    expect(JSON.parse(localStorage.getItem(STORAGE_KEY)!).v).toBe(SCHEMA_VERSION);
   });
 });

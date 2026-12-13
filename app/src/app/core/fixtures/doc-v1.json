@@ -1,0 +1,7 @@
+{
+  "v": 1,
+  "hh": { "adultos": 2, "ninos": 1 },
+  "home": "piso4",
+  "plan": { "notify": "Avisar a la vecina", "assist": "", "card": "Alergia a la penicilina", "meeting": "Plaza del barrio" },
+  "saver": true
+}

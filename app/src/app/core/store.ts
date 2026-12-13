@@ -3,11 +3,13 @@ import { DEFAULT_PLAN, slug } from './emergencies';
 import { DEFAULT_NOTICES, NoticeTemplates } from './notify';
 import { AppState, BaseKit, CardData, CardField, CustomEmergency, CustomItem, CustomKit, CustomTimer, EmergencyEdit, HouseholdKey, HomeType, KitType, MeetingPoint, Mode, Phase, PlanData, PrepState, ThemePref } from './models';
 import { fmtQ, kitItems } from './kit';
+import { SCHEMA_VERSION, migrate } from './migrations';
 
+export { SCHEMA_VERSION };
 export const STORAGE_KEY = 'emergency-app:v1';
 
 export const DEFAULT_STATE: AppState = {
-  v: 1,
+  v: SCHEMA_VERSION,
   hh: { adultos: 2, jovenes: 0, ninos: 0, bebes: 0, movred: 0, mascotas: 0 },
   home: 'piso',
   floor: 1,
@@ -116,10 +118,9 @@ const cleanCustomEmergencies = (x: unknown): CustomEmergency[] =>
     : [];
 
 const CARD_FIELDS: CardField[] = ['nombre', 'nacimiento', 'sangre', 'alergias', 'medicacion', 'enfermedades', 'ayudas', 'sanidad', 'contactos', 'notas'];
-const cleanCard = (x: unknown, legacy: string): CardData => {
+const cleanCard = (x: unknown): CardData => {
   const c = isObj(x) ? x : {};
   const out = Object.fromEntries(CARD_FIELDS.map((f) => [f, str(c[f], f === 'nombre' || f === 'nacimiento' || f === 'sangre' ? 120 : 1000)])) as unknown as CardData;
-  if (!isObj(x) && legacy) out.notas = legacy;
   return out;
 };
 const cleanPoints = (x: unknown): MeetingPoint[] =>
@@ -158,13 +159,14 @@ function cleanPrep(x: unknown): PrepState {
 }
 
 /** Valida y completa datos externos (localStorage o archivo importado). Nunca lanza. */
-export function normalize(raw: unknown): AppState {
+export function normalize(input: unknown): AppState {
   const d = DEFAULT_STATE;
-  if (!isObj(raw)) return structuredClone(d);
+  if (!isObj(input)) return structuredClone(d);
+  const raw = migrate(input);
   const hh = isObj(raw['hh']) ? raw['hh'] : {};
   const plan = isObj(raw['plan']) ? raw['plan'] : {};
   const out: AppState = {
-    v: 1,
+    v: SCHEMA_VERSION,
     hh: {
       adultos: clamp(hh['adultos'], 0, 12, d.hh.adultos),
       jovenes: clamp(hh['jovenes'], 0, 12, 0),
@@ -226,17 +228,11 @@ export function normalize(raw: unknown): AppState {
   out.prep = cleanPrep(raw['prep']);
   out.edits = cleanEdits(raw['edits']);
   out.emergencies = cleanCustomEmergencies(raw['emergencies']);
-  // vivienda: acepta el formato antiguo (piso1, piso4, chalet)
   const rh = raw['home'];
   if (rh === 'piso' || rh === 'casa') out.home = rh;
-  else if (rh === 'piso1') { out.home = 'piso'; out.floor = 1; }
-  else if (rh === 'piso4') { out.home = 'piso'; out.floor = 4; }
-  else if (rh === 'chalet') out.home = 'casa';
   if (typeof raw['floor'] === 'number') out.floor = clamp(raw['floor'], 0, 60, d.floor);
-  out.card = cleanCard(raw['card'], str(plan['card'], 1000));
-  out.points = Array.isArray(raw['points'])
-    ? cleanPoints(raw['points'])
-    : str(plan['meeting'], 500) ? [{ id: 'p-antiguo', name: 'Punto de encuentro', notes: str(plan['meeting'], 500) }] : [];
+  out.card = cleanCard(raw['card']);
+  out.points = cleanPoints(raw['points']);
   out.me = str(raw['me'], 60);
   out.goingTo = typeof raw['goingTo'] === 'string' && out.points.some((p) => p.id === raw['goingTo']) ? (raw['goingTo'] as string) : null;
   out.timerDefs = cleanTimers(raw['timerDefs']);
@@ -259,9 +255,6 @@ export function normalize(raw: unknown): AppState {
   if (out.hh.adultos + out.hh.jovenes + out.hh.ninos + out.hh.bebes + out.hh.movred < 1) out.hh.adultos = 1;
   return out;
 }
-
-/** Versión del esquema que entiende esta app. */
-export const SCHEMA_VERSION = 1;
 
 /** Por qué no se pudo cargar el documento guardado: `ilegible` (JSON roto) o `nuevo` (versión de esquema mayor). */
 export type LoadProblem = 'ilegible' | 'nuevo';
@@ -696,7 +689,7 @@ export class Store {
   exportJson(scope: ImportScope = 'todo'): string {
     const s = this.state();
     if (scope === 'emergencias') {
-      return JSON.stringify({ v: 1, kind: 'emergencies', edits: s.edits, emergencies: s.emergencies, inPlan: s.inPlan, removed: s.removed, kits: s.kits, notices: s.notices }, null, 2);
+      return JSON.stringify({ v: SCHEMA_VERSION, kind: 'emergencies', edits: s.edits, emergencies: s.emergencies, inPlan: s.inPlan, removed: s.removed, kits: s.kits, notices: s.notices }, null, 2);
     }
     return JSON.stringify({ ...s, kind: 'full' }, null, 2);
   }
@@ -709,6 +702,7 @@ export class Store {
     try {
       const data: unknown = JSON.parse(text);
       if (!isObj(data)) return 'El archivo no es una copia válida.';
+      if (typeof data['v'] === 'number' && data['v'] > SCHEMA_VERSION) return 'Este archivo es de una versión más nueva de la app. Actualiza la app para importarlo.';
       const incoming = normalize(data);
       const onlyEmergencies = data['kind'] === 'emergencies';
       if (scope === 'todo' && onlyEmergencies) return 'Este archivo solo contiene emergencias. Elige «Solo emergencias» para importarlo.';

@@ -138,7 +138,8 @@ export interface PrepState {
 }
 
 export interface AppState {
-  v: 1;
+  /** Versión del esquema (ver core/migrations.ts). */
+  v: number;
   hh: Household;
   home: HomeType;
   /** Planta (solo pisos). */
