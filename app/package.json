@@ -7,6 +7,7 @@
     "build": "ng build",
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
+    "icons": "node scripts/gen-icons.mjs",
     "version:sync": "node scripts/sync-version.mjs",
     "lint": "eslint \"src/**/*.{ts,html}\"",
     "e2e": "node scripts/e2e-offline.mjs",

@@ -289,3 +289,7 @@ b, strong, h1, h2, h3, th { font-weight: 600; }
 .toast.err { background: var(--danger); color: #fff; }
 .toast button { min-height: 48px; min-width: 48px; background: none; border: 0; color: inherit; text-decoration: underline; cursor: pointer; }
 @media (min-width: 900px) { .toasts { left: auto; right: 16px; bottom: 16px; align-items: flex-end; } }
+
+/* Iconos del catálogo (app-ic): heredan el color del texto; en modo ahorro siguen la regla del texto (blanco sobre negro, visibles). */
+.ic { display: block; color: inherit; }
+body.saver .ic { color: var(--text); }
