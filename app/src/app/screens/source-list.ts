@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import { t } from '../core/i18n';
 import { Ic } from '../core/ic';
 import { LEVEL_LABEL, SourceId, SourceLevel, sourcesOf, weakestLevel } from '../core/sources';
 
@@ -11,15 +12,16 @@ import { LEVEL_LABEL, SourceId, SourceLevel, sourcesOf, weakestLevel } from '../
     <div class="src">
       <span class="badge" [class.lv-leida]="level() === 'leida'" [class.lv-general]="level() === 'general'">{{ label() }}</span>
       @for (s of list(); track s.url) {
-        <div class="mini"><a [href]="s.url" target="_blank" rel="noopener noreferrer">{{ s.org }}: {{ s.title }}</a> (consultada {{ s.consulted }}, {{ levelLabel(s.level) }})</div>
+        <div class="mini"><a [href]="s.url" target="_blank" rel="noopener noreferrer">{{ s.org }}: {{ s.title }}</a> {{ t('sourceList.ayuda.consultada', { p0: s.consulted, p1: levelLabel(s.level) }) }}</div>
       } @empty {
-        <div class="mini">Sin fuente oficial localizada{{ fallback() ? ' (referencia general: ' + fallback() + ')' : '' }}. Contrástalo antes de fiarte.</div>
+        <div class="mini">{{ t('sourceList.ayuda.sinFuenteOficialLocalizada', { p0: fallback() ? ' (referencia general: ' + fallback() + ')' : '' }) }}</div>
       }
-      @if (note()) { <div class="mini unsrc"><app-ic name="alert" [size]="16" /> Sin respaldo oficial leído: {{ note() }}</div> }
+      @if (note()) { <div class="mini unsrc"><app-ic name="alert" [size]="16" /> {{ t('sourceList.ayuda.sinRespaldoOficialLeido', { p0: note() }) }}</div> }
     </div>
   `,
 })
 export class SourceList {
+  protected readonly t = t;
   readonly ids = input<readonly SourceId[] | undefined>(undefined);
   readonly fallback = input<string>('');
   /** Qué partes no tienen respaldo oficial leído. */

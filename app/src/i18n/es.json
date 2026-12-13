@@ -376,5 +376,175 @@
     "campo": {
       "nombrePEjGafas": "Nombre (p. ej. Gafas de repuesto)"
     }
+  },
+  "guides": {
+    "texto": {
+      "consultaSinConexionCada": "Consulta sin conexión. Cada guía indica su fuente y si está leída o es un resumen.",
+      "pendienteDeRevisar": "Pendiente de revisar",
+      "guias": "Guías › {p0}",
+      "cargandoMapa": "Cargando mapa…"
+    },
+    "subtitulo": {
+      "telefonosUtiles": "Teléfonos útiles"
+    },
+    "titulo": {
+      "guiasPracticas": "Guías prácticas",
+      "herramientas": "Herramientas"
+    },
+    "ayuda": {
+      "primerosAuxiliosAguaY": "Primeros auxilios, agua y comida, casa y energía…",
+      "hospitalesFarmaciasYMas": "Hospitales, farmacias y más puntos, sin conexión",
+      "primeroLasPeligrosas": "Primero las peligrosas",
+      "linternaSosTemporizadoresAutonom": "Linterna, SOS, temporizadores, autonomía"
+    }
+  },
+  "map": {
+    "titulo": {
+      "mapaCercano": "Mapa cercano"
+    },
+    "texto": {
+      "serviciosYPuntosUtiles": "Servicios y puntos útiles de Guadalajara y alrededores, sin conexión.",
+      "eligeAlMenosUna": "Elige al menos una categoría.",
+      "miUbicacion": "mi ubicación",
+      "miCasa": "mi casa",
+      "elCentroDeGuadalajara": "el centro de Guadalajara (Plaza Mayor)",
+      "casaGuardadaSoloEn": "Casa guardada solo en este dispositivo.",
+      "esteDispositivoNoOfrece": "Este dispositivo no ofrece ubicación.",
+      "buscandoTuUbicacion": "Buscando tu ubicación…",
+      "noSePudoObtener": "No se pudo obtener la ubicación. Marca tu casa en el mapa."
+    },
+    "aria": {
+      "categorias": "Categorías",
+      "mapaDeServiciosCercanos": "Mapa de servicios cercanos",
+      "acercar": "Acercar",
+      "alejar": "Alejar"
+    },
+    "boton": {
+      "usarMiUbicacion": "Usar mi ubicación",
+      "tocaElMapaPara": "Toca el mapa para marcar tu casa…",
+      "marcarMiCasa": "Marcar mi casa",
+      "quitarMiCasa": "Quitar mi casa",
+      "centrar": "Centrar",
+      "cerrar": "Cerrar"
+    },
+    "ayuda": {
+      "distanciasDesde": "Distancias desde:",
+      "aAl": "{p0} · a {p1} al {p2}",
+      "abrirEnOpenstreetmapNecesita": "Abrir en OpenStreetMap (necesita conexión)",
+      "datosColaboradoresDeOpenstreetma": "Datos © colaboradores de OpenStreetMap (licencia ODbL), descargados el {p0}. Pueden estar incompletos o desactualizados: en una emergencia verifica la disponibilidad del servicio. La ubicación se calcula en tu dispositivo y no se envía a ningún sitio."
+    },
+    "subtitulo": {
+      "masCercanos": "Más cercanos"
+    },
+    "mensaje": {
+      "precision": "Precisión aproximada: {p0} m."
+    }
+  },
+  "nature": {
+    "titulo": {
+      "plantasYSetas": "Plantas y setas"
+    },
+    "etiqueta": {
+      "leeEstoPrimero": "Lee esto primero",
+      "reglasDeSeguridad": "Reglas de seguridad",
+      "donde": "Dónde:",
+      "comoReconocerla": "Cómo reconocerla:",
+      "parecidosPeligrosos": "Parecidos peligrosos:",
+      "queHacer": "Qué hacer:"
+    },
+    "aria": {
+      "buscarPlantasYSetas": "Buscar plantas y setas",
+      "filtros": "Filtros"
+    },
+    "campo": {
+      "buscarPEjAdelfa": "Buscar (p. ej. adelfa, amanita, mora)"
+    },
+    "boton": {
+      "todas": "Todas ({p0})",
+      "gravesOMortales": "Graves o mortales",
+      "toxicas": "Tóxicas",
+      "comestibles": "Comestibles",
+      "setas": "Setas",
+      "plantas": "Plantas"
+    },
+    "ayuda": {
+      "laFuenteRespaldaComo": "La fuente respalda, como mucho, la toxicidad y qué hacer. Los rasgos para reconocerla son conocimiento botánico general, sin fuente oficial localizada: no los uses para identificarla.",
+      "fichaOrientativaDeEspecies": "Ficha orientativa de {p0} especies de Guadalajara y su entorno. No incluye fotos: no uses este catálogo para identificar una especie."
+    },
+    "texto": {
+      "noHayResultados": "No hay resultados.",
+      "usoYPrecauciones": "Uso y precauciones",
+      "efectos": "Efectos"
+    }
+  },
+  "tools": {
+    "titulo": {
+      "utiles": "Útiles"
+    },
+    "boton": {
+      "sosVisual": "SOS visual",
+      "brujula": "Brújula",
+      "cerrarBrujula": "Cerrar brújula"
+    },
+    "ayuda": {
+      "noDisponibleEnAhorro": "no disponible en ahorro",
+      "norteMagneticoMantenEl": "Norte magnético. Mantén el móvil plano y lejos de metales e imanes; si marca raro, mueve el móvil dibujando un 8.",
+      "h": "h",
+      "min": "min",
+      "segunTuHogarPersonas": "Según tu hogar ({p0} personas): agua a 3,5 L por persona y día.",
+      "aguaQueTengoLitros": "Agua que tengo (litros)",
+      "comidaQueTengoKcal": "Comida que tengo (kcal en total)",
+      "referenciaLaEtiquetaDe": "Referencia: la etiqueta de los alimentos indica las kcal por envase. Racionando se alarga la autonomía.",
+      "bateriaExternaMah": "Batería externa (mAh)",
+      "bateriaDelMovilMah": "Batería del móvil (mAh)",
+      "estimacionConUnRendimiento": "Estimación con un rendimiento del 70 %. En modo ahorro: pantalla oscura, brillo bajo y datos móviles solo si hace falta."
+    },
+    "texto": {
+      "esperandoDatosDelSensor": "Esperando datos del sensor de orientación…",
+      "noHayPermisoPara": "No hay permiso para el sensor de orientación. En iPhone: Ajustes › Safari › Movimiento y orientación (activar) y vuelve a intentarlo.",
+      "esteDispositivoNoTiene": "Este dispositivo no tiene brújula o no envía datos del sensor.",
+      "n": "N",
+      "e": "E",
+      "s": "S",
+      "o": "O",
+      "pausar": "Pausar",
+      "reiniciar": "Reiniciar",
+      "reanudar": "Reanudar",
+      "iniciar": "Iniciar"
+    },
+    "subtitulo": {
+      "temporizadores": "Temporizadores",
+      "paraCuantosDiasTengo": "¿Para cuántos días tengo?",
+      "autonomiaDeBateria": "Autonomía de batería"
+    },
+    "cabecera": {
+      "tiempoRestante": "Tiempo restante",
+      "controles": "Controles"
+    },
+    "etiqueta": {
+      "temporizadorPropio": "Temporizador propio",
+      "aguaDiasComidaDias": "Agua: ≈ {p0} días · Comida: ≈ {p1} días",
+      "recargasCompletas": "≈ {p0} recargas completas"
+    },
+    "aria": {
+      "nombreDelTemporizador": "Nombre del temporizador",
+      "horas": "Horas",
+      "minutos": "Minutos",
+      "brujula": "Brújula: {p0} grados, {p1}",
+      "iniciar": "Iniciar {p0}",
+      "pausar": "Pausar {p0}",
+      "reiniciar": "Reiniciar {p0}",
+      "eliminar": "Eliminar {p0}"
+    },
+    "campo": {
+      "nombrePEjTomar": "Nombre (p. ej. Tomar la medicación)"
+    }
+  },
+  "sourceList": {
+    "ayuda": {
+      "consultada": "(consultada {p0}, {p1})",
+      "sinFuenteOficialLocalizada": "Sin fuente oficial localizada{p0}. Contrástalo antes de fiarte.",
+      "sinRespaldoOficialLeido": "Sin respaldo oficial leído: {p0}"
+    }
   }
 }

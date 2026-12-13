@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { t } from '../core/i18n';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 import { Ic, iconPaths } from '../core/ic';
 import { OSM_META, POIS } from '../data/osm-data';
@@ -34,10 +35,10 @@ interface Marker {
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [Ic],
   template: `
-    <h1>Mapa cercano</h1>
-    <p class="muted">Servicios y puntos útiles de Guadalajara y alrededores, sin conexión.</p>
+    <h1>{{ t('map.titulo.mapaCercano') }}</h1>
+    <p class="muted">{{ t('map.texto.serviciosYPuntosUtiles') }}</p>
 
-    <div class="chips" aria-label="Categorías">
+    <div class="chips" [attr.aria-label]="t('map.aria.categorias')">
       @for (c of cats; track c.id) {
         <button [class.on]="selected().has(c.id)" [attr.aria-pressed]="selected().has(c.id)" (click)="toggle(c.id)">
           <app-ic [name]="c.icon" [size]="16" /> {{ c.label }} <span class="mini">({{ counts[c.id] || 0 }})</span>
@@ -46,17 +47,17 @@ interface Marker {
     </div>
 
     <div class="row mt wrap">
-      <button class="btn small" (click)="locate()"><app-ic name="pin" [size]="16" /> Usar mi ubicación</button>
+      <button class="btn small" (click)="locate()"><app-ic name="pin" [size]="16" /> {{ t('map.boton.usarMiUbicacion') }}</button>
       <button class="btn small" [class.ghost]="!marking()" (click)="marking.set(!marking())">
-        @if (marking()) { Toca el mapa para marcar tu casa… } @else { <app-ic name="home" [size]="16" /> Marcar mi casa }
+        @if (marking()) { {{ t('map.boton.tocaElMapaPara') }} } @else { <app-ic name="home" [size]="16" /> {{ t('map.boton.marcarMiCasa') }} }
       </button>
-      @if (store.state().homePos) { <button class="btn small ghost" (click)="clearHome()">Quitar mi casa</button> }
-      <button class="btn small ghost" (click)="recenter()">Centrar</button>
+      @if (store.state().homePos) { <button class="btn small ghost" (click)="clearHome()">{{ t('map.boton.quitarMiCasa') }}</button> }
+      <button class="btn small ghost" (click)="recenter()">{{ t('map.boton.centrar') }}</button>
     </div>
-    <p class="mini" role="status">Distancias desde: <b>{{ refLabel() }}</b>. {{ msg() }}</p>
+    <p class="mini" role="status">{{ t('map.ayuda.distanciasDesde') }} <b>{{ refLabel() }}</b>. {{ msg() }}</p>
 
     <div class="mapbox">
-      <svg [attr.viewBox]="'0 0 ' + w + ' ' + h" role="img" aria-label="Mapa de servicios cercanos"
+      <svg [attr.viewBox]="'0 0 ' + w + ' ' + h" role="img" [attr.aria-label]="t('map.aria.mapaDeServiciosCercanos')"
         (pointerdown)="down($event)" (pointermove)="move($event)" (pointerup)="up($event)" (pointercancel)="up($event)"
         (wheel)="wheel($event)">
         <rect [attr.width]="w" [attr.height]="h" class="mapbg" />
@@ -74,21 +75,21 @@ interface Marker {
         }
       </svg>
       <div class="zoom">
-        <button (click)="zoomBy(1.4)" aria-label="Acercar">+</button>
-        <button (click)="zoomBy(1 / 1.4)" aria-label="Alejar">−</button>
+        <button (click)="zoomBy(1.4)" [attr.aria-label]="t('map.aria.acercar')">+</button>
+        <button (click)="zoomBy(1 / 1.4)" [attr.aria-label]="t('map.aria.alejar')">−</button>
       </div>
       <div class="scalebar mini">{{ scaleLabel() }}</div>
     </div>
 
     @if (sel(); as s) {
       <div class="card alert info">
-        <div class="row sb"><b>{{ icon(s.cat) }} {{ s.name || label(s.cat) }}</b><button class="btn small ghost" (click)="sel.set(null)">Cerrar</button></div>
-        <p class="mini">{{ label(s.cat) }} · a {{ fmt(s.dist) }} al {{ s.dir }}</p>
-        <a class="mini" [href]="osmLink(s)" target="_blank" rel="noopener noreferrer">Abrir en OpenStreetMap (necesita conexión)</a>
+        <div class="row sb"><b>{{ icon(s.cat) }} {{ s.name || label(s.cat) }}</b><button class="btn small ghost" (click)="sel.set(null)">{{ t('map.boton.cerrar') }}</button></div>
+        <p class="mini">{{ t('map.ayuda.aAl', { p0: label(s.cat), p1: fmt(s.dist), p2: s.dir }) }}</p>
+        <a class="mini" [href]="osmLink(s)" target="_blank" rel="noopener noreferrer">{{ t('map.ayuda.abrirEnOpenstreetmapNecesita') }}</a>
       </div>
     }
 
-    <h2>Más cercanos</h2>
+    <h2>{{ t('map.subtitulo.masCercanos') }}</h2>
     <div class="card">
       @for (p of list(); track p.cat + p.name + p.lat + p.lon) {
         <button class="rowbtn" (click)="sel.set(p)">
@@ -96,14 +97,15 @@ interface Marker {
           <span class="badge">{{ fmt(p.dist) }} {{ p.dir }}</span>
         </button>
       } @empty {
-        <p class="muted">Elige al menos una categoría.</p>
+        <p class="muted">{{ t('map.texto.eligeAlMenosUna') }}</p>
       }
     </div>
 
-    <p class="mini">Datos © colaboradores de OpenStreetMap (licencia ODbL), descargados el {{ meta.fecha }}. Pueden estar incompletos o desactualizados: en una emergencia verifica la disponibilidad del servicio. La ubicación se calcula en tu dispositivo y no se envía a ningún sitio.</p>
+    <p class="mini">{{ t('map.ayuda.datosColaboradoresDeOpenstreetma', { p0: meta.fecha }) }}</p>
   `,
 })
 export class MapScreen {
+  protected readonly t = t;
   protected readonly store = inject(Store);
   protected readonly w = W;
   protected readonly h = H;
@@ -138,7 +140,7 @@ export class MapScreen {
   /** Origen de las distancias: ubicación actual, si no, «mi casa», si no, el centro. */
   protected readonly origin = computed<LatLon>(() => this.userPos() ?? this.store.state().homePos ?? CITY_CENTER);
   protected readonly refLabel = computed(() =>
-    this.userPos() ? 'mi ubicación' : this.store.state().homePos ? 'mi casa' : 'el centro de Guadalajara (Plaza Mayor)');
+    this.userPos() ? t('map.texto.miUbicacion') : this.store.state().homePos ? t('map.texto.miCasa') : t('map.texto.elCentroDeGuadalajara'));
 
   protected readonly list = computed(() => nearest(this.origin(), this.selected(), 12));
 
@@ -234,7 +236,7 @@ export class MapScreen {
     this.store.setHomePos({ lat: +pos.lat.toFixed(5), lon: +pos.lon.toFixed(5) });
     this.userPos.set(null);
     this.marking.set(false);
-    this.msg.set('Casa guardada solo en este dispositivo.');
+    this.msg.set(t('map.texto.casaGuardadaSoloEn'));
   }
 
   protected clearHome(): void {
@@ -243,15 +245,15 @@ export class MapScreen {
   }
 
   protected locate(): void {
-    if (!('geolocation' in navigator)) { this.msg.set('Este dispositivo no ofrece ubicación.'); return; }
-    this.msg.set('Buscando tu ubicación…');
+    if (!('geolocation' in navigator)) { this.msg.set(t('map.texto.esteDispositivoNoOfrece')); return; }
+    this.msg.set(t('map.texto.buscandoTuUbicacion'));
     navigator.geolocation.getCurrentPosition(
       (p) => {
         this.userPos.set({ lat: p.coords.latitude, lon: p.coords.longitude });
-        this.msg.set(`Precisión aproximada: ${Math.round(p.coords.accuracy)} m.`);
+        this.msg.set(t('map.mensaje.precision', { p0: Math.round(p.coords.accuracy) }));
         this.recenter();
       },
-      () => this.msg.set('No se pudo obtener la ubicación. Marca tu casa en el mapa.'),
+      () => this.msg.set(t('map.texto.noSePudoObtener')),
       { enableHighAccuracy: false, timeout: 15000, maximumAge: 300000 },
     );
   }

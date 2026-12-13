@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, signal } from '@angular/core';
+import { t } from '../core/i18n';
 import { Ic } from '../core/ic';
 import { Flashlight, cardinal } from '../core/flashlight';
 import { autonomia, people } from '../core/kit';
@@ -55,50 +56,50 @@ export function recharges(powerBankMah: number, phoneMah: number): number {
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [Ic],
   template: `
-    <h1>Útiles</h1>
+    <h1>{{ t('tools.titulo.utiles') }}</h1>
     <div class="grid g3">
-      <button class="tile" (click)="light()"><span class="ico"><app-ic name="flashlight" /></span>Linterna</button>
+      <button class="tile" (click)="light()"><span class="ico"><app-ic name="flashlight" /></span>{{ t('app.linterna.titulo') }}</button>
       <button class="tile" [disabled]="store.state().saver" (click)="ui.flash.set('sos')">
-        <span class="ico"><app-ic name="lifebuoy" /></span>SOS visual
-        @if (store.state().saver) { <span class="mini">no disponible en ahorro</span> }
+        <span class="ico"><app-ic name="lifebuoy" /></span>{{ t('tools.boton.sosVisual') }}
+        @if (store.state().saver) { <span class="mini">{{ t('tools.ayuda.noDisponibleEnAhorro') }}</span> }
       </button>
-      <button class="tile" [attr.aria-pressed]="compass() !== 'off'" (click)="toggleCompass()"><span class="ico"><app-ic name="compass" /></span>Brújula</button>
+      <button class="tile" [attr.aria-pressed]="compass() !== 'off'" (click)="toggleCompass()"><span class="ico"><app-ic name="compass" /></span>{{ t('tools.boton.brujula') }}</button>
     </div>
 
     @if (compass() !== 'off') {
       <div class="card compass">
         @switch (compass()) {
-          @case ('asking') { <p>Esperando datos del sensor de orientación…</p> }
+          @case ('asking') { <p>{{ t('tools.texto.esperandoDatosDelSensor') }}</p> }
           @case ('denied') {
-            <p class="ojo">No hay permiso para el sensor de orientación. En iPhone: Ajustes › Safari › Movimiento y orientación (activar) y vuelve a intentarlo.</p>
+            <p class="ojo">{{ t('tools.texto.noHayPermisoPara') }}</p>
           }
-          @case ('unavailable') { <p class="ojo">Este dispositivo no tiene brújula o no envía datos del sensor.</p> }
+          @case ('unavailable') { <p class="ojo">{{ t('tools.texto.esteDispositivoNoTiene') }}</p> }
           @case ('on') {
-            <svg viewBox="-120 -120 240 240" role="img" [attr.aria-label]="'Brújula: ' + heading() + ' grados, ' + dir()">
+            <svg viewBox="-120 -120 240 240" role="img" [attr.aria-label]="t('tools.aria.brujula', { p0: heading(), p1: dir() })">
               <g [attr.transform]="'rotate(' + (-heading()) + ')'">
                 <circle r="100" fill="none" stroke="currentColor" stroke-width="3" />
-                @for (t of ticks; track t) {
-                  <line x1="0" y1="-100" x2="0" [attr.y2]="t % 90 === 0 ? -80 : -90" stroke="currentColor" stroke-width="2" [attr.transform]="'rotate(' + t + ')'" />
+                @for (tick of ticks; track tick) {
+                  <line x1="0" y1="-100" x2="0" [attr.y2]="tick % 90 === 0 ? -80 : -90" stroke="currentColor" stroke-width="2" [attr.transform]="'rotate(' + tick + ')'" />
                 }
-                <text x="0" y="-60" text-anchor="middle" font-size="26" font-weight="800" class="north">N</text>
-                <text x="62" y="9" text-anchor="middle" font-size="22" fill="currentColor">E</text>
-                <text x="0" y="78" text-anchor="middle" font-size="22" fill="currentColor">S</text>
-                <text x="-62" y="9" text-anchor="middle" font-size="22" fill="currentColor">O</text>
+                <text x="0" y="-60" text-anchor="middle" font-size="26" font-weight="800" class="north">{{ t('tools.texto.n') }}</text>
+                <text x="62" y="9" text-anchor="middle" font-size="22" fill="currentColor">{{ t('tools.texto.e') }}</text>
+                <text x="0" y="78" text-anchor="middle" font-size="22" fill="currentColor">{{ t('tools.texto.s') }}</text>
+                <text x="-62" y="9" text-anchor="middle" font-size="22" fill="currentColor">{{ t('tools.texto.o') }}</text>
               </g>
               <polygon class="north" points="0,-118 9,-102 -9,-102" />
             </svg>
             <div class="bigtxt">{{ heading() }}° {{ dir() }}</div>
-            <p class="mini">Norte magnético. Mantén el móvil plano y lejos de metales e imanes; si marca raro, mueve el móvil dibujando un 8.</p>
+            <p class="mini">{{ t('tools.ayuda.norteMagneticoMantenEl') }}</p>
           }
         }
-        <button class="btn ghost" (click)="stopCompass()">Cerrar brújula</button>
+        <button class="btn ghost" (click)="stopCompass()">{{ t('tools.boton.cerrarBrujula') }}</button>
       </div>
     }
 
-    <h2>Temporizadores</h2>
+    <h2>{{ t('tools.subtitulo.temporizadores') }}</h2>
     <div class="tscroll">
       <table class="tbl">
-        <thead><tr><th scope="col">Nombre</th><th scope="col">Tiempo restante</th><th scope="col">Controles</th></tr></thead>
+        <thead><tr><th scope="col">{{ t('planner.ayuda.nombre') }}</th><th scope="col">{{ t('tools.cabecera.tiempoRestante') }}</th><th scope="col">{{ t('tools.cabecera.controles') }}</th></tr></thead>
         <tbody>
           @for (d of all(); track d.id) {
             <tr [class.run]="stateOf(d) === 'running'" [class.done]="stateOf(d) === 'done'">
@@ -108,11 +109,11 @@ export function recharges(powerBankMah: number, phoneMah: number): number {
               </th>
               <td class="tt" aria-live="off">{{ remaining(d) }}</td>
               <td class="tc">
-                <button class="ib" [disabled]="stateOf(d) === 'running'" (click)="start(d)" [attr.aria-label]="'Iniciar ' + d.label"><app-ic name="play" /><span class="lbl">{{ stateOf(d) === 'paused' ? 'Reanudar' : 'Iniciar' }}</span></button>
-                <button class="ib" [disabled]="stateOf(d) !== 'running'" (click)="store.pauseTimer(d.id)" [attr.aria-label]="'Pausar ' + d.label"><app-ic name="pause" /><span class="lbl">Pausar</span></button>
-                <button class="ib" [disabled]="stateOf(d) === 'idle'" (click)="store.stopTimer(d.id)" [attr.aria-label]="'Reiniciar ' + d.label"><app-ic name="undo" /><span class="lbl">Reiniciar</span></button>
+                <button class="ib" [disabled]="stateOf(d) === 'running'" (click)="start(d)" [attr.aria-label]="t('tools.aria.iniciar', { p0: d.label })"><app-ic name="play" /><span class="lbl">{{ stateOf(d) === 'paused' ? t('tools.texto.reanudar') : t('tools.texto.iniciar') }}</span></button>
+                <button class="ib" [disabled]="stateOf(d) !== 'running'" (click)="store.pauseTimer(d.id)" [attr.aria-label]="t('tools.aria.pausar', { p0: d.label })"><app-ic name="pause" /><span class="lbl">{{ t('tools.texto.pausar') }}</span></button>
+                <button class="ib" [disabled]="stateOf(d) === 'idle'" (click)="store.stopTimer(d.id)" [attr.aria-label]="t('tools.aria.reiniciar', { p0: d.label })"><app-ic name="undo" /><span class="lbl">{{ t('tools.texto.reiniciar') }}</span></button>
                 @if (d.custom) {
-                  <button class="ib danger" (click)="store.deleteTimer(d.id)" [attr.aria-label]="'Eliminar ' + d.label"><app-ic name="trash" /><span class="lbl">Eliminar</span></button>
+                  <button class="ib danger" (click)="store.deleteTimer(d.id)" [attr.aria-label]="t('tools.aria.eliminar', { p0: d.label })"><app-ic name="trash" /><span class="lbl">{{ t('comun.acciones.eliminar') }}</span></button>
                 }
               </td>
             </tr>
@@ -121,45 +122,46 @@ export function recharges(powerBankMah: number, phoneMah: number): number {
       </table>
     </div>
     <div class="card">
-      <b><app-ic name="plus" [size]="16" /> Temporizador propio</b>
+      <b><app-ic name="plus" [size]="16" /> {{ t('tools.etiqueta.temporizadorPropio') }}</b>
       <div class="rowin mt">
-        <input class="in" #tn maxlength="60" placeholder="Nombre (p. ej. Tomar la medicación)" aria-label="Nombre del temporizador">
-        <input class="in short" #th type="number" min="0" max="336" value="0" aria-label="Horas">
-        <span class="mini">h</span>
-        <input class="in short" #tm type="number" min="0" max="59" value="30" aria-label="Minutos">
-        <span class="mini">min</span>
-        <button class="btn small" (click)="add(tn, th, tm)">Añadir</button>
+        <input class="in" #tn maxlength="60" [placeholder]="t('tools.campo.nombrePEjTomar')" [attr.aria-label]="t('tools.aria.nombreDelTemporizador')">
+        <input class="in short" #th type="number" min="0" max="336" value="0" [attr.aria-label]="t('tools.aria.horas')">
+        <span class="mini">{{ t('tools.ayuda.h') }}</span>
+        <input class="in short" #tm type="number" min="0" max="59" value="30" [attr.aria-label]="t('tools.aria.minutos')">
+        <span class="mini">{{ t('tools.ayuda.min') }}</span>
+        <button class="btn small" (click)="add(tn, th, tm)">{{ t('prep.boton.anadir') }}</button>
       </div>
     </div>
 
-    <h2>¿Para cuántos días tengo?</h2>
+    <h2>{{ t('tools.subtitulo.paraCuantosDiasTengo') }}</h2>
     <div class="card">
-      <p class="mini">Según tu hogar ({{ personas() }} personas): agua a 3,5 L por persona y día.</p>
+      <p class="mini">{{ t('tools.ayuda.segunTuHogarPersonas', { p0: personas() }) }}</p>
       <div class="grid">
-        <label class="mini">Agua que tengo (litros)
+        <label class="mini">{{ t('tools.ayuda.aguaQueTengoLitros') }}
           <input class="in" type="number" min="0" [value]="waterL()" (input)="waterL.set(+$any($event.target).value)"></label>
-        <label class="mini">Comida que tengo (kcal en total)
+        <label class="mini">{{ t('tools.ayuda.comidaQueTengoKcal') }}
           <input class="in" type="number" min="0" step="500" [value]="foodKcal()" (input)="foodKcal.set(+$any($event.target).value)"></label>
       </div>
-      <p class="mt"><b>Agua: ≈ {{ auto().agua }} días · Comida: ≈ {{ auto().comida }} días</b></p>
-      <p class="mini">Referencia: la etiqueta de los alimentos indica las kcal por envase. Racionando se alarga la autonomía.</p>
+      <p class="mt"><b>{{ t('tools.etiqueta.aguaDiasComidaDias', { p0: auto().agua, p1: auto().comida }) }}</b></p>
+      <p class="mini">{{ t('tools.ayuda.referenciaLaEtiquetaDe') }}</p>
     </div>
 
 
-    <h2>Autonomía de batería</h2>
+    <h2>{{ t('tools.subtitulo.autonomiaDeBateria') }}</h2>
     <div class="card">
       <div class="grid">
-        <label class="mini">Batería externa (mAh)
+        <label class="mini">{{ t('tools.ayuda.bateriaExternaMah') }}
           <input class="in" type="number" min="0" [value]="bank()" (input)="bank.set(+$any($event.target).value)"></label>
-        <label class="mini">Batería del móvil (mAh)
+        <label class="mini">{{ t('tools.ayuda.bateriaDelMovilMah') }}
           <input class="in" type="number" min="0" [value]="phone()" (input)="phone.set(+$any($event.target).value)"></label>
       </div>
-      <p class="mt"><b>≈ {{ rech() }} recargas completas</b></p>
-      <p class="mini">Estimación con un rendimiento del 70 %. En modo ahorro: pantalla oscura, brillo bajo y datos móviles solo si hace falta.</p>
+      <p class="mt"><b>{{ t('tools.etiqueta.recargasCompletas', { p0: rech() }) }}</b></p>
+      <p class="mini">{{ t('tools.ayuda.estimacionConUnRendimiento') }}</p>
     </div>
   `,
 })
 export class ToolsScreen {
+  protected readonly t = t;
   protected readonly store = inject(Store);
   protected readonly ui = inject(Ui);
   private readonly flashlight = inject(Flashlight);
