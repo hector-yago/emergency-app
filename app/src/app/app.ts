@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, effect, inject } from '@a
 import tokens from '../../design-tokens.json';
 import { Flashlight } from './core/flashlight';
 import { Ic, IconName } from './core/ic';
+import { t } from './core/i18n';
 import { Mode, Tab } from './core/models';
 import { Store } from './core/store';
 import { Ui } from './core/ui';
@@ -13,9 +14,9 @@ import { PrepScreen } from './screens/prep';
 import { SettingsScreen } from './screens/settings';
 
 export const MODES: { id: Mode; label: string; hint: string; cls: string }[] = [
-  { id: 'prep', label: 'Preparación', hint: 'Todo en calma', cls: 'grn' },
-  { id: 'alerta', label: 'Alerta', hint: 'Hay un aviso o riesgo próximo', cls: 'amb' },
-  { id: 'emergencia', label: 'Emergencia', hint: 'Está ocurriendo', cls: 'red' },
+  { id: 'prep', label: t('app.modo.prep.nombre'), hint: t('app.modo.prep.pista'), cls: 'grn' },
+  { id: 'alerta', label: t('app.modo.alerta.nombre'), hint: t('app.modo.alerta.pista'), cls: 'amb' },
+  { id: 'emergencia', label: t('app.modo.emergencia.nombre'), hint: t('app.modo.emergencia.pista'), cls: 'red' },
 ];
 
 @Component({
@@ -29,11 +30,12 @@ export class App {
   protected readonly ui = inject(Ui);
   protected readonly flashlight = inject(Flashlight);
   protected readonly modes = MODES;
+  protected readonly t = t;
 
   protected readonly tabs: { id: Tab; icon: IconName; label: string }[] = [
-    { id: 'hoy', icon: 'home', label: 'Hoy' },
-    { id: 'plan', icon: 'wrench', label: 'Planificar' },
-    { id: 'guias', icon: 'book', label: 'Guías' },
+    { id: 'hoy', icon: 'home', label: t('app.nav.hoy') },
+    { id: 'plan', icon: 'wrench', label: t('app.nav.plan') },
+    { id: 'guias', icon: 'book', label: t('app.nav.guias') },
   ];
 
   protected readonly mode = computed(() => MODES.find((m) => m.id === this.store.state().mode)!);
@@ -46,8 +48,8 @@ export class App {
 
   protected readonly status = computed(() => {
     const b = this.ui.battery();
-    const bat = b ? `Batería ${Math.round(b.level * 100)} %${b.charging ? ' (cargando)' : ''}` : '';
-    return [this.mode().hint, bat, this.ui.online() ? '' : 'sin conexión'].filter(Boolean).join(' · ');
+    const bat = b ? t('app.estado.bateria', { pct: Math.round(b.level * 100) }) + (b.charging ? t('app.estado.cargando') : '') : '';
+    return [this.mode().hint, bat, this.ui.online() ? '' : t('app.estado.sinConexion')].filter(Boolean).join(' · ');
   });
 
   constructor() {

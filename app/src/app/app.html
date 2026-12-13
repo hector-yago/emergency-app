@@ -2,15 +2,15 @@
   <header class="topbar">
     <span class="lamp" aria-hidden="true"></span>
     <div class="ttl"><b>{{ mode().label }}</b><small>{{ status() }}</small></div>
-    <button class="hb" (click)="ui.modeOpen.set(true)" aria-haspopup="dialog">Modo</button>
-    <button class="hb" [class.on]="ui.tab() === 'aj'" (click)="ui.go('aj')" aria-label="Ajustes" title="Ajustes"><app-ic name="settings" /></button>
+    <button class="hb" (click)="ui.modeOpen.set(true)" aria-haspopup="dialog">{{ t('app.cabecera.modo') }}</button>
+    <button class="hb" [class.on]="ui.tab() === 'aj'" (click)="ui.go('aj')" [attr.aria-label]="t('app.cabecera.ajustes')" [attr.title]="t('app.cabecera.ajustes')"><app-ic name="settings" /></button>
   </header>
 
-  <nav class="nav" aria-label="Secciones">
-    <div class="brand"><app-ic name="lifebuoy" /> <span>Emergency</span>App</div>
-    @for (t of tabs; track t.id) {
-      <button [class.on]="ui.tab() === t.id" [attr.aria-current]="ui.tab() === t.id ? 'page' : null" (click)="ui.go(t.id)">
-        <span class="ico"><app-ic [name]="t.icon" /></span><span>{{ t.label }}</span>
+  <nav class="nav" [attr.aria-label]="t('app.nav.etiqueta')">
+    <div class="brand"><app-ic name="lifebuoy" /> <span>{{ t('app.marca.nombre') }}</span>{{ t('app.marca.sufijo') }}</div>
+    @for (tab of tabs; track tab.id) {
+      <button [class.on]="ui.tab() === tab.id" [attr.aria-current]="ui.tab() === tab.id ? 'page' : null" (click)="ui.go(tab.id)">
+        <span class="ico"><app-ic [name]="tab.icon" /></span><span>{{ tab.label }}</span>
       </button>
     }
   </nav>
@@ -20,18 +20,18 @@
       <div class="warn banner" role="alert">
         <span>
           @if (problem === 'nuevo') {
-            Tus datos guardados son de una versión más nueva de la app. No se han tocado ni se guardará nada hasta que actualices la app.
+            {{ t('app.datos.nuevo') }}
           } @else {
-            No se han podido leer tus datos guardados. No se han tocado: puedes recuperarlos más tarde. Mientras tanto, nada se guarda.
+            {{ t('app.datos.ilegible') }}
           }
         </span>
-        <button class="btn small" (click)="store.discardUnreadable()">Empezar de cero (guarda copia)</button>
+        <button class="btn small" (click)="store.discardUnreadable()">{{ t('app.datos.descartar') }}</button>
       </div>
     }
     @if (suggestSaver()) {
       <div class="warn banner" role="alert">
-        Batería baja. ¿Activar el ahorro de batería?
-        <button class="btn small" (click)="store.setSaver(true)">Activar</button>
+        {{ t('app.bateria.aviso') }}
+        <button class="btn small" (click)="store.setSaver(true)">{{ t('app.bateria.activar') }}</button>
       </div>
     }
 
@@ -51,8 +51,8 @@
     <!-- eslint-disable-next-line @angular-eslint/template/interactive-supports-focus -- el fondo solo cierra con ratón; el teclado cierra con Escape -->
     <div class="overlay" (click)="ui.modeOpen.set(false)" (keydown.escape)="ui.modeOpen.set(false)">
     <!-- eslint-disable-next-line @angular-eslint/template/click-events-have-key-events -- el click del diálogo solo evita cerrar al pulsar dentro; no es una acción -->
-      <div class="sheet" role="dialog" aria-modal="true" aria-label="Modo de la app" (click)="$event.stopPropagation()">
-        <h1>Modo de la app</h1>
+      <div class="sheet" role="dialog" aria-modal="true" [attr.aria-label]="t('app.modo.titulo')" (click)="$event.stopPropagation()">
+        <h1>{{ t('app.modo.titulo') }}</h1>
         @for (m of modes; track m.id) {
           <button class="big" [class]="'big ' + m.cls" [attr.aria-current]="m.id === store.state().mode ? 'true' : null" (click)="chooseMode(m.id)">
             {{ m.label }}<small>{{ m.hint }}</small>
@@ -63,12 +63,12 @@
   }
 
   @if (ui.flash() !== 'off') {
-    <div class="fl" [class.sos]="ui.flash() === 'sos'" [class.led]="flashlight.led()" role="dialog" aria-label="Linterna">
-      <div class="fl-t">{{ ui.flash() === 'sos' ? 'SOS' : flashlight.led() ? 'FLASH ENCENDIDO' : 'LINTERNA' }}</div>
+    <div class="fl" [class.sos]="ui.flash() === 'sos'" [class.led]="flashlight.led()" role="dialog" [attr.aria-label]="t('app.linterna.titulo')">
+      <div class="fl-t">{{ ui.flash() === 'sos' ? t('app.linterna.sos') : flashlight.led() ? t('app.linterna.flash') : t('app.linterna.luz') }}</div>
       @if (ui.flash() === 'light' && !flashlight.led()) {
-        <p class="fl-s">Luz de pantalla: sube el brillo al máximo. Esta aplicación web no puede encender el flash del móvil en iPhone.</p>
+        <p class="fl-s">{{ t('app.linterna.ayuda') }}</p>
       }
-      <button (click)="closeFlash()">Apagar</button>
+      <button (click)="closeFlash()">{{ t('app.linterna.apagar') }}</button>
     </div>
   }
   <app-overlays />

@@ -1,0 +1,60 @@
+{
+  "comun": {
+    "acciones": {
+      "guardar": "Guardar",
+      "cancelar": "Cancelar",
+      "eliminar": "Eliminar",
+      "editar": "Editar",
+      "crear": "Crear",
+      "buscar": "Buscar",
+      "volver": "Volver",
+      "reintentar": "Reintentar"
+    },
+    "estados": {
+      "cargando": "Cargando…",
+      "vacio": "Todavía no hay nada que mostrar.",
+      "error": "No se ha podido hacer. Inténtalo de nuevo."
+    }
+  },
+  "app": {
+    "marca": { "nombre": "Emergency", "sufijo": "App" },
+    "nav": {
+      "etiqueta": "Secciones",
+      "hoy": "Hoy",
+      "plan": "Planificar",
+      "guias": "Guías"
+    },
+    "cabecera": {
+      "modo": "Modo",
+      "ajustes": "Ajustes"
+    },
+    "modo": {
+      "titulo": "Modo de la app",
+      "prep": { "nombre": "Preparación", "pista": "Todo en calma" },
+      "alerta": { "nombre": "Alerta", "pista": "Hay un aviso o riesgo próximo" },
+      "emergencia": { "nombre": "Emergencia", "pista": "Está ocurriendo" }
+    },
+    "estado": {
+      "bateria": "Batería {pct} %",
+      "cargando": " (cargando)",
+      "sinConexion": "sin conexión"
+    },
+    "bateria": {
+      "aviso": "Batería baja. ¿Activar el ahorro de batería?",
+      "activar": "Activar"
+    },
+    "datos": {
+      "nuevo": "Tus datos guardados son de una versión más nueva de la app. No se han tocado ni se guardará nada hasta que actualices la app.",
+      "ilegible": "No se han podido leer tus datos guardados. No se han tocado: puedes recuperarlos más tarde. Mientras tanto, nada se guarda.",
+      "descartar": "Empezar de cero (guarda copia)"
+    },
+    "linterna": {
+      "titulo": "Linterna",
+      "sos": "SOS",
+      "flash": "FLASH ENCENDIDO",
+      "luz": "LINTERNA",
+      "ayuda": "Luz de pantalla: sube el brillo al máximo. Esta aplicación web no puede encender el flash del móvil en iPhone.",
+      "apagar": "Apagar"
+    }
+  }
+}

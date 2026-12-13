@@ -11,7 +11,7 @@
     "version:sync": "node scripts/sync-version.mjs",
     "lint": "eslint \"src/**/*.{ts,html}\"",
     "e2e": "node scripts/e2e-offline.mjs",
-    "test:shell": "node --test scripts/shell.test.mjs scripts/design-tokens.test.js",
+    "test:shell": "node --test scripts/shell.test.mjs scripts/design-tokens.test.js scripts/i18n.test.mjs",
     "tokens": "node scripts/gen-tokens.mjs"
   },
   "private": true,
