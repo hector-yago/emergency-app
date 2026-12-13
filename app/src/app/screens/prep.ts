@@ -7,13 +7,14 @@ import { CardField, PlanData } from '../core/models';
 import { BASE_SECTIONS, PrepPhaseId, currentPrepPhase, emergencyDone, planEmergencies, prepOverall, prepPhases } from '../core/prep';
 import { Store } from '../core/store';
 import { Ui } from '../core/ui';
+import { Ic, IconName } from '../core/ic';
 import { KitsScreen } from './kits';
 
 /** Hoy en modo Preparación: tres fases (base del hogar → material común → por emergencia). */
 @Component({
   selector: 'app-prep',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [KitsScreen],
+  imports: [Ic, KitsScreen],
   template: `
     @if (ui.section(); as sec) {
       <div class="crumb"><button class="btn ghost small" (click)="ui.section.set(null)">← Atrás</button>
@@ -21,7 +22,7 @@ import { KitsScreen } from './kits';
 
       @switch (sec) {
         @case ('hogar') {
-          <h1>👪 Mi hogar</h1>
+          <h1><app-ic name="users" /> Mi hogar</h1>
           <p class="muted">De aquí salen las cantidades de los kits y los consejos.</p>
           <div class="card">
             @for (f of fields; track f.key) {
@@ -37,7 +38,7 @@ import { KitsScreen } from './kits';
           </div>
         }
         @case ('vivienda') {
-          <h1>🏢 Vivienda</h1>
+          <h1><app-ic name="building" /> Vivienda</h1>
           <p class="muted">Se usa para adaptar los consejos y los kits (escaleras sin ascensor, gas…).</p>
           <div class="card">
             <div class="steps" aria-label="Tipo de vivienda">
@@ -57,7 +58,7 @@ import { KitsScreen } from './kits';
             }
             <label class="chk">
               <input type="checkbox" [checked]="store.state().car" (change)="store.setCar($any($event.target).checked)">
-              <span>🚗 Tengo coche</span>
+              <span><app-ic name="car" [size]="16" /> Tengo coche</span>
             </label>
           </div>
           @if (tips().length) {
@@ -66,7 +67,7 @@ import { KitsScreen } from './kits';
           }
         }
         @case ('contactos') {
-          <h1>📍 Puntos de encuentro</h1>
+          <h1><app-ic name="pin" /> Puntos de encuentro</h1>
           <div class="card">
             <label for="p-me"><b>Tu nombre</b></label>
             <input class="in" id="p-me" maxlength="60" placeholder="Cómo te llama tu familia" [value]="store.state().me"
@@ -95,14 +96,14 @@ import { KitsScreen } from './kits';
 
           @for (p of contactFields; track p.field) {
             <div class="card">
-              <label [for]="'p-' + p.field"><b>{{ p.title }}</b></label>
+              <label [for]="'p-' + p.field"><b><app-ic [name]="p.icon" /> {{ p.title }}</b></label>
               <textarea class="in area" [id]="'p-' + p.field" rows="3" maxlength="2000" [placeholder]="p.hint"
                 [value]="store.state().plan[p.field]" (input)="store.setPlan(p.field, $any($event.target).value)"></textarea>
             </div>
           }
         }
         @case ('tarjeta') {
-          <h1>🪪 Tarjeta de emergencia</h1>
+          <h1><app-ic name="idcard" /> Tarjeta de emergencia</h1>
           @for (g of cardGroups; track g.title) {
             <h2>{{ g.title }}</h2>
             <div class="card">
@@ -126,8 +127,8 @@ import { KitsScreen } from './kits';
             <p class="muted">{{ e.summary }}</p>
             <div class="card">
               <b>Fases</b>
-              @for (p of e.alerta; track p.id) { <p class="mini">⚠️ Alerta · {{ p.name }}{{ p.when ? ': ' + p.when : '' }}</p> }
-              @for (p of e.emergencia; track p.id) { <p class="mini">🚨 Emergencia · {{ p.name }}{{ p.when ? ': ' + p.when : '' }}</p> }
+              @for (p of e.alerta; track p.id) { <p class="mini"><app-ic name="alert" [size]="16" /> Alerta · {{ p.name }}{{ p.when ? ': ' + p.when : '' }}</p> }
+              @for (p of e.emergencia; track p.id) { <p class="mini"><app-ic name="siren" [size]="16" /> Emergencia · {{ p.name }}{{ p.when ? ': ' + p.when : '' }}</p> }
               @if (!e.alerta.length && !e.emergencia.length) { <p class="mini">Sin fases definidas.</p> }
               <button class="btn ghost mt" (click)="edit(e.id)">Ver y cambiar las fases en Planificar</button>
             </div>
@@ -162,7 +163,8 @@ import { KitsScreen } from './kits';
       }
 
       <button class="btn mt" [class.ghost]="done(sec)" [disabled]="blocked()" (click)="toggleDone(sec)">
-        {{ done(sec) ? '✔ Completado (pulsa para deshacer)' : blocked() ? 'Elige un kit para poder completarla' : 'Marcar como completado' }}
+        @if (done(sec)) { <app-ic name="check" [size]="16" /> }
+        {{ done(sec) ? 'Completado (pulsa para deshacer)' : blocked() ? 'Elige un kit para poder completarla' : 'Marcar como completado' }}
       </button>
     } @else {
       @if (overdue(); as d) {
@@ -188,7 +190,7 @@ import { KitsScreen } from './kits';
         @for (p of phases(); track p.id) {
           <button role="tab" [attr.aria-selected]="p.id === phase()" [class.on]="p.id === phase()" (click)="ui.prepPhase.set(p.id)">
             <b>Fase {{ p.id }}</b><span>{{ p.title }}</span>
-            <small>{{ p.complete ? '✔ Completa' : p.done + ' / ' + p.total }}</small>
+            <small>@if (p.complete) { <app-ic name="check" [size]="16" /> Completa } @else { {{ p.done }} / {{ p.total }} }</small>
           </button>
         }
       </div>
@@ -241,10 +243,10 @@ export class PrepScreen {
   protected readonly msg = backupMessage;
   protected readonly homes = HOMES;
   protected readonly base = BASE_SECTIONS;
-  protected readonly contactFields: { field: keyof PlanData; title: string; hint: string }[] = [
-    { field: 'notify', title: '📞 ¿Quién avisa a quién?',
+  protected readonly contactFields: { field: keyof PlanData; icon: IconName; title: string; hint: string }[] = [
+    { field: 'notify', icon: 'phone', title: '¿Quién avisa a quién?',
       hint: 'Orden de avisos y qué hacer sin cobertura (p. ej. mensaje «estamos bien» y acudir al punto 2 a las 18:00).' },
-    { field: 'assist', title: '♿ Salida asistida',
+    { field: 'assist', icon: 'accessibility', title: 'Salida asistida',
       hint: 'Quién ayuda a quién, trayecto corto, ayudas de apoyo, vecino de confianza…' },
   ];
   protected readonly cardGroups: { title: string; fields: { key: CardField; label: string; hint: string; long?: boolean }[] }[] = [

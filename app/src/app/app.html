@@ -3,14 +3,14 @@
     <span class="lamp" aria-hidden="true"></span>
     <div class="ttl"><b>{{ mode().label }}</b><small>{{ status() }}</small></div>
     <button class="hb" (click)="ui.modeOpen.set(true)" aria-haspopup="dialog">Modo</button>
-    <button class="hb" [class.on]="ui.tab() === 'aj'" (click)="ui.go('aj')" aria-label="Ajustes">⚙️</button>
+    <button class="hb" [class.on]="ui.tab() === 'aj'" (click)="ui.go('aj')" aria-label="Ajustes" title="Ajustes"><app-ic name="settings" /></button>
   </header>
 
   <nav class="nav" aria-label="Secciones">
-    <div class="brand">🛟 <span>Emergency</span>App</div>
+    <div class="brand"><app-ic name="lifebuoy" /> <span>Emergency</span>App</div>
     @for (t of tabs; track t.id) {
       <button [class.on]="ui.tab() === t.id" [attr.aria-current]="ui.tab() === t.id ? 'page' : null" (click)="ui.go(t.id)">
-        <span class="ico">{{ t.icon }}</span><span>{{ t.label }}</span>
+        <span class="ico"><app-ic [name]="t.icon" /></span><span>{{ t.label }}</span>
       </button>
     }
   </nav>
