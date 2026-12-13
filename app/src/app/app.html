@@ -1,0 +1,62 @@
+<div class="shell">
+  <header class="topbar">
+    <span class="lamp" aria-hidden="true"></span>
+    <div class="ttl"><b>{{ mode().label }}</b><small>{{ status() }}</small></div>
+    <button class="hb" (click)="ui.modeOpen.set(true)" aria-haspopup="dialog">Modo</button>
+    <button class="hb" [class.on]="ui.tab() === 'aj'" (click)="ui.go('aj')" aria-label="Ajustes">⚙️</button>
+  </header>
+
+  <nav class="nav" aria-label="Secciones">
+    <div class="brand">🛟 <span>Emergency</span>App</div>
+    @for (t of tabs; track t.id) {
+      <button [class.on]="ui.tab() === t.id" [attr.aria-current]="ui.tab() === t.id ? 'page' : null" (click)="ui.go(t.id)">
+        <span class="ico">{{ t.icon }}</span><span>{{ t.label }}</span>
+      </button>
+    }
+  </nav>
+
+  <div class="main">
+    @if (suggestSaver()) {
+      <div class="warn banner" role="alert">
+        Batería baja. ¿Activar el ahorro de batería?
+        <button class="btn small" (click)="store.setSaver(true)">Activar</button>
+      </div>
+    }
+
+    <main class="content" id="contenido">
+      @switch (ui.tab()) {
+        @case ('hoy') {
+          @if (store.state().mode === 'prep') { <app-prep /> } @else { <app-flow /> }
+        }
+        @case ('plan') { <app-planner /> }
+        @case ('guias') { <app-guides /> }
+        @case ('aj') { <app-settings /> }
+      }
+    </main>
+  </div>
+
+  @if (ui.modeOpen()) {
+    <!-- eslint-disable-next-line @angular-eslint/template/interactive-supports-focus -- el fondo solo cierra con ratón; el teclado cierra con Escape -->
+    <div class="overlay" (click)="ui.modeOpen.set(false)" (keydown.escape)="ui.modeOpen.set(false)">
+    <!-- eslint-disable-next-line @angular-eslint/template/click-events-have-key-events -- el click del diálogo solo evita cerrar al pulsar dentro; no es una acción -->
+      <div class="sheet" role="dialog" aria-modal="true" aria-label="Modo de la app" (click)="$event.stopPropagation()">
+        <h1>Modo de la app</h1>
+        @for (m of modes; track m.id) {
+          <button class="big" [class]="'big ' + m.cls" [attr.aria-current]="m.id === store.state().mode ? 'true' : null" (click)="chooseMode(m.id)">
+            {{ m.label }}<small>{{ m.hint }}</small>
+          </button>
+        }
+      </div>
+    </div>
+  }
+
+  @if (ui.flash() !== 'off') {
+    <div class="fl" [class.sos]="ui.flash() === 'sos'" [class.led]="flashlight.led()" role="dialog" aria-label="Linterna">
+      <div class="fl-t">{{ ui.flash() === 'sos' ? 'SOS' : flashlight.led() ? 'FLASH ENCENDIDO' : 'LINTERNA' }}</div>
+      @if (ui.flash() === 'light' && !flashlight.led()) {
+        <p class="fl-s">Luz de pantalla: sube el brillo al máximo. Esta aplicación web no puede encender el flash del móvil en iPhone.</p>
+      }
+      <button (click)="closeFlash()">Apagar</button>
+    </div>
+  }
+</div>

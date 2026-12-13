@@ -14,6 +14,7 @@
 - Navegación: 3 pestañas (Hoy, Planificar, Guías) + Ajustes en la cabecera; menú abajo en móvil y lateral en escritorio. Enlaces directos: `/#plan`, `/#guias/map`…
 - **Regla de contenido**: toda ficha de seguridad lleva `refs` a `SOURCES` o queda marcada «sin fuente oficial». No subir el nivel a «leída» sin haber leído el documento. Estado actual en `docs/fuentes-oficiales.md`.
 - Tests: `*.spec.ts` (Vitest). Nuevo contenido de seguridad → `content.ts`, siempre con fuente.
+- Análisis estático: `npm run lint` en `app/` (ESLint + angular-eslint, config de `templates/`); pasarlo antes de entregar. Análisis de seguridad: `npm audit` en `publicar-web.ps1`.
 
 ## Decisiones cerradas
 - PWA **Angular** offline primero (service worker ngsw: ficheros con hash cache-first y navegación/`index.html` en «freshness» = red primero con caché de respaldo; no se escribe SW propio; e2e sin red: `npm run e2e` tras `npm run build`; shell: `npm run test:shell`); Capacitor (iOS/Android) después. Sin backend, cuentas ni telemetría.
