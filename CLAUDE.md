@@ -46,7 +46,7 @@
 ## Reglas
 - Idioma: contenido y UI en castellano; código e identificadores en inglés.
 - Contenido de seguridad/médico: cada ficha con **fuente y fecha de revisión**; fuentes oficiales (Protección Civil, 112, Cruz Roja, AEMET, Sanidad/OMS, CSN). Lo no verificado se marca «a contrastar».
-- **Datos personales**: nunca en el repo ni en el contenido base (nombres de familiares, teléfonos, direcciones, datos médicos). Solo en el dispositivo; ejemplos siempre ficticios.
+- **Datos personales**: nunca en el repo ni en el contenido base (nombres de familiares, teléfonos, direcciones, datos médicos). Solo en el dispositivo; ejemplos siempre ficticios. Finalidad, base legal y retención de cada dato en `docs/privacidad.md`; texto breve en Ajustes › Privacidad.
 - La guía `GUÍA DE SUPERVIVENCIA.docx` es material personal de partida, no fuente validada; no replicar nombres de personas.
 - Modo ahorro de batería: negro puro, sin animaciones ni imágenes, texto grande, solo lo crítico.
 - Accesibilidad: objetivos táctiles ≥ 48 px, contraste AA, lenguaje simple.
