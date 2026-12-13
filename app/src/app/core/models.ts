@@ -75,6 +75,7 @@ export interface CustomTimer {
 
 import { NoticeTemplates } from './notify';
 
+export type ThemePref = 'auto' | 'light' | 'dark';
 export type Mode = 'prep' | 'alerta' | 'emergencia';
 
 /** Una fase de una emergencia (de alerta o de emergencia): cuándo empieza, qué tener en cuenta y qué hacer. */
@@ -153,6 +154,8 @@ export interface AppState {
   /** Cantidades editadas a mano: clave `tipoKit:idElemento`. */
   qty: Record<string, number>;
   saver: boolean;
+  /** Tema de la interfaz: auto = el del sistema. Ajuste del dispositivo. */
+  theme: ThemePref;
   /** Ubicación de «mi casa» marcada por el usuario; solo se guarda en el dispositivo. */
   homePos: { lat: number; lon: number } | null;
   plan: PlanData;

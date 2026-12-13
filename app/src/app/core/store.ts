@@ -1,7 +1,7 @@
 import { Injectable, effect, signal } from '@angular/core';
 import { DEFAULT_PLAN, slug } from './emergencies';
 import { DEFAULT_NOTICES, NoticeTemplates } from './notify';
-import { AppState, BaseKit, CardData, CardField, CustomEmergency, CustomItem, CustomKit, CustomTimer, EmergencyEdit, HouseholdKey, HomeType, KitType, MeetingPoint, Mode, Phase, PlanData, PrepState } from './models';
+import { AppState, BaseKit, CardData, CardField, CustomEmergency, CustomItem, CustomKit, CustomTimer, EmergencyEdit, HouseholdKey, HomeType, KitType, MeetingPoint, Mode, Phase, PlanData, PrepState, ThemePref } from './models';
 import { fmtQ, kitItems } from './kit';
 
 export const STORAGE_KEY = 'emergency-app:v1';
@@ -19,6 +19,7 @@ export const DEFAULT_STATE: AppState = {
   hidden: {},
   qty: {},
   saver: false,
+  theme: 'auto',
   homePos: null,
   plan: { notify: '', assist: '' },
   timers: {},
@@ -191,6 +192,7 @@ export function normalize(raw: unknown): AppState {
       ? (Object.fromEntries(Object.entries(raw['qty']).filter(([, v]) => typeof v === 'number' && isFinite(v))) as Record<string, number>)
       : {},
     saver: raw['saver'] === true,
+    theme: raw['theme'] === 'light' || raw['theme'] === 'dark' ? raw['theme'] : 'auto',
     homePos: validPos(raw['homePos']),
     plan: {
       notify: str(plan['notify'], 2000),
@@ -301,6 +303,7 @@ export class Store {
   setCar(car: boolean): void { this.patch({ car }); }
   setKitType(kitType: KitType): void { this.patch({ kitType }); }
   setSaver(saver: boolean): void { this.patch({ saver }); }
+  setTheme(theme: ThemePref): void { this.patch({ theme }); }
   setHomePos(homePos: { lat: number; lon: number } | null): void { this.patch({ homePos }); }
 
   toggleCheck(key: string, v: boolean): void {
@@ -692,7 +695,7 @@ export class Store {
           const known = new Set(incoming.emergencies.map((e) => e.id));
           return { ...s, ...emerg, prep: { ...s.prep, revisadas: Object.fromEntries(Object.entries(s.prep.revisadas).filter(([k]) => !k.startsWith('x') || known.has(k))) }, active: null, mode: 'prep' };
         }
-        return { ...incoming, saver: s.saver, lastExport: s.lastExport };
+        return { ...incoming, saver: s.saver, theme: s.theme, lastExport: s.lastExport };
       });
       return null;
     } catch {
