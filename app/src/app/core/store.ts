@@ -3,7 +3,8 @@ import { DEFAULT_PLAN, slug } from './emergencies';
 import { DEFAULT_NOTICES, NoticeTemplates } from './notify';
 import { AppState, BaseKit, CardData, CardField, CustomEmergency, CustomItem, CustomKit, CustomTimer, EmergencyEdit, HouseholdKey, HomeType, KitType, MeetingPoint, Mode, Phase, PlanData, PrepState, ThemePref } from './models';
 import { fmtQ, kitItems } from './kit';
-import { SCHEMA_VERSION, migrate } from './migrations';
+import { SCHEMA_VERSION, docVersion, migrate } from './migrations';
+import { clearSnapshots, saveDaily, savePre } from './snapshots';
 
 export { SCHEMA_VERSION };
 export const STORAGE_KEY = 'emergency-app:v1';
@@ -274,6 +275,7 @@ export function load(): LoadResult {
     const raw: unknown = JSON.parse(t);
     if (!isObj(raw)) return { state: structuredClone(DEFAULT_STATE), problem: 'ilegible' };
     if (typeof raw['v'] === 'number' && raw['v'] > SCHEMA_VERSION) return { state: structuredClone(DEFAULT_STATE), problem: 'nuevo' };
+    if (docVersion(raw) < SCHEMA_VERSION) savePre(t);
     return { state: normalize(raw), problem: null };
   } catch {
     return { state: structuredClone(DEFAULT_STATE), problem: 'ilegible' };
@@ -289,6 +291,7 @@ export class Store {
   readonly loadProblem = signal<LoadProblem | null>(this.loaded.problem);
 
   constructor() {
+    this.dailyCopy();
     effect(() => {
       const s = this.state();
       if (this.loadProblem()) return;
@@ -298,6 +301,15 @@ export class Store {
         /* almacenamiento lleno o bloqueado: la app sigue funcionando en memoria */
       }
     });
+  }
+
+  /** Copia diaria del documento guardado (últimas 7). */
+  private dailyCopy(): void {
+    if (this.loadProblem()) return;
+    try {
+      const t = localStorage.getItem(STORAGE_KEY);
+      if (t) saveDaily(t);
+    } catch { /* almacenamiento bloqueado */ }
   }
 
   /** Empieza de cero con datos nuevos; el documento anterior se guarda aparte (clave «:recuperado») antes de sobrescribir. */
@@ -706,6 +718,7 @@ export class Store {
       const incoming = normalize(data);
       const onlyEmergencies = data['kind'] === 'emergencies';
       if (scope === 'todo' && onlyEmergencies) return 'Este archivo solo contiene emergencias. Elige «Solo emergencias» para importarlo.';
+      savePre(JSON.stringify(this.state()));
       this.state.update((s) => {
         const emerg = {
           edits: incoming.edits,
@@ -734,6 +747,7 @@ export class Store {
 
   resetAll(): void {
     if (this.loadProblem()) { this.discardUnreadable(); return; }
+    clearSnapshots();
     this.state.set(structuredClone(DEFAULT_STATE));
   }
 }
