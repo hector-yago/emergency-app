@@ -40,27 +40,15 @@ import { Ui } from '../core/ui';
       @if (msg()) { <p class="mini" role="status">{{ msg() }}</p> }
     </div>
 
-    @if (overdue(); as d) {
-      <div class="card" role="alert"><b>Haz una copia</b><p class="mini">{{ msg2(d) }} Elige «Emergencias y datos de Hoy» y pulsa «Exportar copia».</p></div>
-    }
-
     <div class="card">
       <b>🔒 Privacidad</b>
       <p class="mini">Tu nombre, los puntos de encuentro, la tarjeta de emergencia y los datos del hogar se guardan solo en este dispositivo, para preparar tu plan y firmar los avisos. No se envían a ningún servidor ni a terceros. Se conservan hasta que los borres.</p>
     </div>
 
-    @if (overdue(); as d) {
-      <div class="card" role="alert"><b>Haz una copia</b><p class="mini">{{ msg2(d) }} Elige «Emergencias y datos de Hoy» y pulsa «Exportar copia».</p></div>
-    }
-
     <div class="card">
       <b>💾 Almacenamiento</b>
       <p class="mini" role="status">{{ persistText() }}</p>
     </div>
-
-    @if (overdue(); as d) {
-      <div class="card" role="alert"><b>Haz una copia</b><p class="mini">{{ msg2(d) }} Elige «Emergencias y datos de Hoy» y pulsa «Exportar copia».</p></div>
-    }
 
     <div class="card">
       <b>🗑 Borrar mis datos</b>
