@@ -1,0 +1,92 @@
+{
+  "configVersion": 1,
+  "timestamp": 1797762625644,
+  "appData": {
+    "version": "0.2.0"
+  },
+  "index": "/emergency-app/index.html",
+  "assetGroups": [
+    {
+      "name": "app",
+      "installMode": "prefetch",
+      "updateMode": "prefetch",
+      "cacheQueryOptions": {
+        "ignoreVary": true
+      },
+      "urls": [
+        "/emergency-app/chunk-4UOVQLQT.js",
+        "/emergency-app/chunk-5ILMQH4G.js",
+        "/emergency-app/chunk-B666ZTDK.js",
+        "/emergency-app/chunk-OJPR7RVJ.js",
+        "/emergency-app/chunk-XVEJL5RC.js",
+        "/emergency-app/favicon.ico",
+        "/emergency-app/index.html",
+        "/emergency-app/main-TUDWTDRF.js",
+        "/emergency-app/manifest.webmanifest",
+        "/emergency-app/styles-ESAN2BY2.css"
+      ],
+      "patterns": []
+    },
+    {
+      "name": "assets",
+      "installMode": "prefetch",
+      "updateMode": "prefetch",
+      "cacheQueryOptions": {
+        "ignoreVary": true
+      },
+      "urls": [
+        "/emergency-app/icons/icon-128x128.png",
+        "/emergency-app/icons/icon-144x144.png",
+        "/emergency-app/icons/icon-152x152.png",
+        "/emergency-app/icons/icon-192x192.png",
+        "/emergency-app/icons/icon-384x384.png",
+        "/emergency-app/icons/icon-512x512.png",
+        "/emergency-app/icons/icon-72x72.png",
+        "/emergency-app/icons/icon-96x96.png",
+        "/emergency-app/icons/icon.svg"
+      ],
+      "patterns": []
+    }
+  ],
+  "dataGroups": [],
+  "hashTable": {
+    "/emergency-app/chunk-4UOVQLQT.js": "e20dd6e98646ccebe2c2982487210d39dbc1979c",
+    "/emergency-app/chunk-5ILMQH4G.js": "4bce81b0d98fde98b1ad358a16e06ab7dbbbcc42",
+    "/emergency-app/chunk-B666ZTDK.js": "5e722a482e01a64c8de1bdb00b8be14ce7bf3a72",
+    "/emergency-app/chunk-OJPR7RVJ.js": "091f2545f376706b5807f0b37775030275e366b2",
+    "/emergency-app/chunk-XVEJL5RC.js": "80f4cb816bd117d16a746bc18f40c592b32c9728",
+    "/emergency-app/favicon.ico": "9c39f434fe1261f68c5e3eefdf734630d99c5670",
+    "/emergency-app/icons/icon-128x128.png": "92b60b8514b5fb984ea384cf0ba0f39495f477e8",
+    "/emergency-app/icons/icon-144x144.png": "6b41d431a87f6c5b227fd9ae6d8db4247eafc476",
+    "/emergency-app/icons/icon-152x152.png": "96208c93d8ec87f8eebfa974fe8f2425fac1141b",
+    "/emergency-app/icons/icon-192x192.png": "38832f86f940636ea7f01e50863fd6773160c304",
+    "/emergency-app/icons/icon-384x384.png": "19c4d272564d78c2bf3d6094a95cc881bc49236d",
+    "/emergency-app/icons/icon-512x512.png": "f0c85d4fa4040c20f2cd942132caa8b0241e3994",
+    "/emergency-app/icons/icon-72x72.png": "aaea86e3af10c773f2b6927074c4cc3da8f10260",
+    "/emergency-app/icons/icon-96x96.png": "ee98d2be970d42b024d94d0c7aeb9761a0eb27df",
+    "/emergency-app/icons/icon.svg": "82ea114a7a32debe252f1daefb1d78906dd889cd",
+    "/emergency-app/index.html": "37b4be6dc4d1831332a1921ed7319bfaa9789b38",
+    "/emergency-app/main-TUDWTDRF.js": "9701e5da1b3fc9b311e04ee8038720a0995096d5",
+    "/emergency-app/manifest.webmanifest": "09068ebecd9b1b69ea7e141d7680ce836f1e8a6a",
+    "/emergency-app/styles-ESAN2BY2.css": "016d041d92cc884cd2b97e7715ac92d6bfc75c7b"
+  },
+  "navigationUrls": [
+    {
+      "positive": true,
+      "regex": "^\\/.*$"
+    },
+    {
+      "positive": false,
+      "regex": "^\\/(?:.+\\/)?[^/]*\\.[^/]*$"
+    },
+    {
+      "positive": false,
+      "regex": "^\\/(?:.+\\/)?[^/]*__[^/]*$"
+    },
+    {
+      "positive": false,
+      "regex": "^\\/(?:.+\\/)?[^/]*__[^/]*\\/.*$"
+    }
+  ],
+  "navigationRequestStrategy": "freshness"
+}

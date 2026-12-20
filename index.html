@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="es" data-beasties-container>
+  <head>
+    <meta charset="utf-8">
+    <title>Emergency App</title>
+    <base href="/emergency-app/">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="color-scheme" content="light dark">
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#1b7f3b">
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#14602d">
+    <script>
+      /* Tema aplicado antes de pintar: lee la elección guardada (auto = sin atributo). */
+      try {
+        var t = JSON.parse(localStorage.getItem('emergency-app:v1') || '{}').theme;
+        if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t);
+      } catch (e) {}
+    </script>
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="Emergencias">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="format-detection" content="telephone=no">
+    <meta name="description" content="Preparación y respuesta ante emergencias, sin conexión.">
+    <link rel="icon" type="image/png" href="icons/icon-96x96.png">
+    <link rel="apple-touch-icon" href="icons/icon-192x192.png">
+    <link rel="manifest" href="manifest.webmanifest">
+  <style>:root{--bg:#f4f6f9;--surface:#ffffff;--surface-2:#eef1f5;--border:#d5dae2;--fg:#14213d;--muted:#566072;--accent:#14213d;--accent-fg:#ffffff;--danger:#b3261e;--ok:#1b7f3b;--blue:#1a5fb4;--warn:#a85a00;--warn-bg:#fff1dc;--warn-border:#e0b070;--warn-text:#a85a00;--ok-bg:#e4f4e9;--ok-border:#b6dcc1;--ok-text:#1b7f3b;--when-bg:#e4f4e9;--when-fg:#14402a;--ojo-bg:#fff1dc;--ojo-fg:#5c3300;--sig:#1b7f3b;--white:#ffffff;--black:#000000;--sig-prep:#1b7f3b;--sig-alerta:#a85a00;--sig-emergencia:#b3261e;--note-bg:#2a1c10;--note-border:#7a4a10;--note-fg:#ffd9a3;--hero-from:#3a1d12;--hero-to:#18202b;--scrim:#00000088;--backdrop:#0000008c;--glass:#000000aa;--glass-border:#ffffff44;--hb-bg:#ffffff26;--hb-border:#ffffff80;--track:#ffffff40;--map-bg:#0b1017;--map-fg:#eef2f7;--border-strong:#777777;--print-border:#999999;--print-muted:#333333;--road-tren:#7a7a7a;--road-terciaria:#4d5b6d;--road-secundaria:#7d8ca1;--road-primaria:#c9a24a;--road-autovia:#ffb020;--road-rio:#4aa3df;--poi-hospital:#ff5a4d;--poi-salud:#ff8a65;--poi-farmacia:#3ecf8e;--poi-bomberos:#ff7043;--poi-policia:#5ab0ff;--poi-dea:#ff4081;--poi-agua:#4dd0e1;--poi-comercio:#ffd54f;--poi-gasolinera:#b39ddb;--poi-refugio:#a1887f;--poi-origen:#ffd54f;--radius:16px;--fs:18px;color-scheme:light}*{box-sizing:border-box}html,body{margin:0;height:100%}body{font-family:system-ui,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--fg);font-size:var(--fs)}@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}@media print{body{background:var(--white);color:var(--black)}}</style><link rel="stylesheet" href="styles-ESAN2BY2.css" media="print" data-beasties-media="all"><noscript><link rel="stylesheet" href="styles-ESAN2BY2.css"></noscript></head>
+  <body>
+    <app-root></app-root>
+    <noscript>Activa JavaScript para usar esta aplicación.</noscript>
+  <script src="main-TUDWTDRF.js" type="module"></script><script>document.querySelectorAll('link[data-beasties-media]').forEach(function(l){l.media=l.getAttribute('data-beasties-media');l.removeAttribute('data-beasties-media')})</script></body>
+</html>
