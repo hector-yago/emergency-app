@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Emergency App — prototipo v2 (3 modos)</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--ink:#14213d;--mut:#5b6577;--line:#dde1e8;
+--ok:#1b7f3b;--okbg:#e4f4e9;--warn:#b25e00;--warnbg:#fff1dc;--bad:#b3261e;--badbg:#fde8e6;--pri:#14213d}
+*{box-sizing:border-box}
+body{margin:0;background:#e9ecf1;font:18px/1.45 system-ui,Segoe UI,Arial,sans-serif;color:var(--ink);display:flex;justify-content:center}
+#app{width:100%;max-width:430px;min-height:100vh;background:var(--bg);display:flex;flex-direction:column;position:relative}
+@media(min-width:600px){#app{margin:16px 0;min-height:0;height:min(900px,calc(100vh - 32px));border-radius:28px;overflow:hidden;box-shadow:0 10px 40px #0003}}
+header{padding:14px 16px;color:#fff;display:flex;align-items:center;gap:10px;background:var(--ok)}
+header.alerta{background:var(--warn)}header.emergencia{background:var(--bad)}
+header .lamp{width:14px;height:14px;border-radius:50%;background:#fff}
+header b{font-size:20px;flex:1}
+header button{background:#fff3;color:#fff;border:2px solid #fff8;border-radius:12px;padding:8px 12px;font:inherit;font-size:15px;min-height:44px}
+main{flex:1;overflow:auto;padding:16px}
+h1{font-size:26px;margin:4px 0 12px}h2{font-size:20px;margin:20px 0 8px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:12px}
+.mut{color:var(--mut);font-size:16px}
+.big{width:100%;min-height:60px;border:0;border-radius:16px;font:inherit;font-weight:700;font-size:20px;color:#fff;background:var(--pri);margin:6px 0}
+.big.red{background:var(--bad)}.big.amb{background:var(--warn)}.big.grn{background:var(--ok)}
+.ghost{width:100%;min-height:52px;border:2px solid var(--line);border-radius:14px;background:#fff;font:inherit;color:var(--ink);margin:6px 0}
+.bar{height:16px;background:var(--line);border-radius:8px;overflow:hidden}.bar i{display:block;height:100%;background:var(--ok)}
+.row{display:flex;gap:10px;align-items:flex-start}
+.chk{display:flex;gap:12px;align-items:flex-start;padding:14px 4px;border-bottom:1px solid var(--line);min-height:60px}
+.chk:last-child{border:0}.chk input{width:28px;height:28px;flex:none;margin-top:2px}
+.chk.done span{text-decoration:line-through;color:var(--mut)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tile{background:#fff;border:2px solid var(--line);border-radius:16px;min-height:96px;font:inherit;font-weight:600;color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+.tile .e{font-size:32px}
+.stages{display:flex;gap:6px;overflow:auto;margin:0 -16px 12px;padding:0 16px}
+.stage{flex:none;padding:10px 14px;border-radius:999px;border:2px solid var(--line);background:#fff;font:inherit;font-size:16px;min-height:44px}
+.stage.on{background:var(--bad);border-color:var(--bad);color:#fff;font-weight:700}
+.no{background:var(--badbg);border-radius:12px;padding:12px;margin-top:10px;font-size:16px}
+.tag{display:inline-block;font-size:13px;padding:2px 8px;border-radius:8px;background:var(--warnbg);color:var(--warn)}
+nav{display:flex;border-top:1px solid var(--line);background:#fff}
+nav button{flex:1;min-height:64px;border:0;background:none;font:inherit;font-size:14px;color:var(--mut);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+nav button .e{font-size:24px}nav button.on{color:var(--ink);font-weight:700;box-shadow:inset 0 3px var(--pri)}
+.sos{position:sticky;bottom:0;margin-top:8px}
+.sheet{position:absolute;inset:0;background:#0007;display:flex;align-items:flex-end}
+.sheet>div{background:#fff;width:100%;border-radius:24px 24px 0 0;padding:20px;max-height:85%;overflow:auto}
+body.save #app,body.save{background:#000;color:#ddd}
+body.save .card,body.save nav,body.save .tile,body.save .ghost,body.save .stage{background:#000;border-color:#444;color:#ddd}
+body.save header{background:#000!important;border-bottom:2px solid #666}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+// Datos ficticios y contenido de ejemplo del prototipo. El contenido real irá con fuente y nivel de verificación.
+const MODES={prep:{n:'Preparación',c:'',t:'Todo en calma'},alerta:{n:'Alerta',c:'alerta',t:'Hay riesgo próximo'},emergencia:{n:'Emergencia',c:'emergencia',t:'Está ocurriendo'}};
+const THREATS=[['⚡','Apagón'],['🌊','Inundación'],['🔥','Incendio'],['🌡️','Calor'],['❄️','Nevada / frío'],['🚰','Sin agua'],['🦠','Pandemia'],['🏚️','Terremoto']];
+const PREP=[['Agua: 3 L por persona y día × 3 días',1],['Linterna y pilas a mano',1],['Radio de pilas o manivela',0],['Medicación para 7 días',0],['Efectivo en billetes pequeños',0],['Copia de documentos y tarjeta médica',0],['Punto de encuentro acordado con la familia',0]];
+const ALERT=[['Llena botellas y bañera de agua (no potable para beber salvo que la trates)',0],['Carga móviles y baterías externas',0],['Saca efectivo',0],['Reúne medicación y documentos',0],['Avisa a la familia y confirma el punto de encuentro',0],['Decide: quedarse en casa o salir (por defecto: quedarse)',0]];
+const STAGES={ // apagón (borrador)
+ 'Ahora':{do:['Mantén la calma y usa la linterna, no velas.','Comprueba si es solo tu casa (mira el rellano o la calle).','Desenchufa aparatos sensibles; deja una luz abierta para saber cuándo vuelve.','Si hay alguien en un ascensor, avisa al 112.'],no:['No uses velas ni braseros cerca de cortinas.','No abras la nevera sin necesidad.']},
+ 'Primeras horas':{do:['Enciende la radio de pilas para recibir avisos.','Cierra nevera y congelador; anota la hora del corte.','Usa el móvil en modo ahorro; llama solo si es necesario.','Revisa a personas con movilidad reducida o que dependan de equipos eléctricos.'],no:['No llames al 112 por el apagón en sí: solo para urgencias.','No uses generadores ni cocinas de gas dentro de casa (monóxido de carbono).']},
+ 'Primer día':{do:['Planifica comidas: primero lo perecedero.','Racionea agua y batería.','Contacta con la familia por SMS o en persona.'],no:['No conduzcas salvo necesidad: semáforos apagados.']},
+ 'Días 2-3':{do:['Revisa el estado de la comida; descarta lo dudoso.','Pide ayuda al vecindario o a un punto de atención si hay necesidad médica.'],no:['No tomes medicación crónica a la ligera si te falta: consulta farmacia o 112.']},
+ 'Semana 1+':{do:['Organiza turnos de agua y comida con vecinos.','Sigue la radio oficial.'],no:[]},
+ 'Recuperación':{do:['Reconecta aparatos de uno en uno.','Revisa la comida antes de consumirla.','Reponer el kit.'],no:[]}};
+const S={mode:'prep',tab:'hoy',threat:null,stage:'Ahora',save:false,sheet:null,
+ prep:PREP.map(x=>x[1]),alert:ALERT.map(x=>x[1]),stageDone:{}};
+const $=s=>document.querySelector(s);
+function chk(list,key){return list.map((x,i)=>`<label class="chk ${S[key][i]?'done':''}"><input type="checkbox" ${S[key][i]?'checked':''} onchange="S['${key}'][${i}]=this.checked;render()"><span>${x[0]}</span></label>`).join('')}
+function hoy(){
+ if(S.mode==='prep'){const d=S.prep.filter(Boolean).length,p=Math.round(100*d/S.prep.length);
+  return `<h1>Preparación</h1><div class="card"><div class="mut">Estado de tu hogar (3 personas)</div><h2 style="margin:4px 0 8px">${p}% listo</h2><div class="bar"><i style="width:${p}%"></i></div></div>
+  <h2>Lo siguiente</h2><div class="card">${chk(PREP,'prep')}</div>
+  <button class="ghost" onclick="setMode('alerta')">⚠️ He oído algo: activar Alerta</button>`}
+ if(S.mode==='alerta'){const d=S.alert.filter(Boolean).length;
+  return `<h1>Alerta: apagón prolongado</h1><div class="card" style="background:var(--warnbg)">Primeras 24 horas. ${d} de ${ALERT.length} hechas.</div>
+  <div class="card">${chk(ALERT,'alert')}</div>
+  <button class="big red" onclick="setMode('emergencia')">Ya ha ocurrido</button>
+  <button class="ghost" onclick="setMode('prep')">Falsa alarma: volver a normalidad</button>`}
+ if(!S.threat)return `<h1>¿Qué ha pasado?</h1><div class="grid">${THREATS.map((t,i)=>`<button class="tile" onclick="S.threat=${i};render()"><span class="e">${t[0]}</span>${t[1]}</button>`).join('')}</div>
+  <p class="mut">Si hay peligro de vida, llama ya al 112.</p>`;
+ const t=THREATS[S.threat],st=STAGES[S.stage];
+ return `<div class="row"><h1 style="flex:1">${t[0]} ${t[1]}</h1><button class="ghost" style="width:auto;padding:0 14px" onclick="S.threat=null;render()">Cambiar</button></div>
+ <div class="stages">${Object.keys(STAGES).map(k=>`<button class="stage ${k===S.stage?'on':''}" onclick="S.stage='${k}';render()">${k}</button>`).join('')}</div>
+ ${S.threat!==0?'<div class="card"><span class="tag">Prototipo</span> Solo el apagón tiene etapas de ejemplo; el resto se redactará con fuente.</div>':''}
+ <div class="card">${st.do.map((x,i)=>{const k=S.stage+i;return `<label class="chk ${S.stageDone[k]?'done':''}"><input type="checkbox" ${S.stageDone[k]?'checked':''} onchange="S.stageDone['${k}']=this.checked;render()"><span>${x}</span></label>`}).join('')}
+ ${st.no.length?`<div class="no"><b>No hagas esto</b><br>${st.no.map(x=>'• '+x).join('<br>')}</div>`:''}</div>
+ <button class="ghost" onclick="S.sheet='fuentes';render()">Ver más y fuentes</button>
+ <button class="ghost" onclick="setMode('prep');S.threat=null">Ha terminado: volver a normalidad</button>`}
+function plan(){return `<h1>Plan del hogar</h1>
+ <div class="card"><b>Hogar</b><br><span class="mut">2 adultos · 1 niño · movilidad reducida: sí · mascotas: 0</span></div>
+ <div class="card"><b>Vivienda</b><br><span class="mut">Piso, planta 4 · con coche</span></div>
+ <button class="ghost">🎒 Kits (3)</button><button class="ghost">📇 Contactos y punto de encuentro</button>
+ <button class="ghost">🪪 Tarjeta de emergencia (imprimir)</button><button class="ghost">🔋 Plan de apagón de 72 h</button>`}
+function guias(){return `<h1>Guías</h1>
+ <div class="grid"><button class="tile"><span class="e">🩹</span>Primeros auxilios</button><button class="tile"><span class="e">💧</span>Agua y comida</button><button class="tile"><span class="e">🔦</span>Herramientas</button><button class="tile"><span class="e">🍄</span>Plantas y setas</button></div>
+ <p class="mut">Cada guía muestra su fuente y si está leída o es un resumen.</p>`}
+function mas(){return `<h1>Más</h1>
+ <button class="ghost">🗺️ Mapa cercano</button><button class="ghost">🔎 Fuentes y verificación</button>
+ <button class="ghost" onclick="S.save=!S.save;render()">🔋 Ahorro de batería: ${S.save?'activado':'desactivado'}</button><button class="ghost">💾 Exportar / importar datos</button>
+ <p class="mut">No sustituye al 112, a Protección Civil ni a ES-Alert.</p>`}
+function render(){const m=MODES[S.mode];document.body.classList.toggle('save',S.save);
+ const body={hoy,plan,guias,mas}[S.tab]();
+ $('#app').innerHTML=`<header class="${m.c}"><span class="lamp"></span><b>${m.n}<br><small style="font-weight:400;font-size:14px">${m.t}</small></b><button onclick="S.sheet='modo';render()">Cambiar modo</button><button onclick="location.href='tel:112'">112</button></header>
+ <main>${body}</main>
+ <nav>${[['hoy','🏠','Hoy'],['plan','👪','Plan'],['guias','📖','Guías'],['mas','⋯','Más']].map(t=>`<button class="${S.tab===t[0]?'on':''}" onclick="S.tab='${t[0]}';render()"><span class="e">${t[1]}</span>${t[2]}</button>`).join('')}</nav>
+ ${S.sheet?`<div class="sheet" onclick="S.sheet=null;render()"><div onclick="event.stopPropagation()">${S.sheet==='modo'?
+ `<h1>Modo de la app</h1>${Object.entries(MODES).map(([k,v])=>`<button class="big ${k==='prep'?'grn':k==='alerta'?'amb':'red'}" onclick="setMode('${k}')">${v.n}<br><small>${v.t}</small></button>`).join('')}`
+ :`<h1>Fuentes</h1><p>Ejemplo: Protección Civil — «Guía de autoprotección», consultada el 06/11/2026 · <span class="tag">resumen</span></p><p class="mut">En la app real, cada tarjeta enlaza su fuente y su nivel de verificación.</p><button class="ghost" onclick="S.sheet=null;render()">Cerrar</button>`}</div></div>`:''}`}
+function setMode(m){S.mode=m;S.tab='hoy';S.sheet=null;if(m!=='emergencia')S.threat=null;render()}
+render();
+</script>
+</body>
+</html>

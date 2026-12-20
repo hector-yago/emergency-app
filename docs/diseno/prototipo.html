@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>emergency-app · prototipo visual</title>
+<style>
+:root{
+  --bg:#10151c; --panel:#18202b; --panel2:#202b39; --line:#2c3a4c; --text:#eef2f7; --muted:#9fb0c4;
+  --accent:#ffb020; --accent-ink:#1a1200; --danger:#ff5a4d; --ok:#3ecf8e; --blue:#5ab0ff;
+  --radius:16px; --fs:16px;
+}
+body.saver{ --bg:#000; --panel:#000; --panel2:#000; --line:#3a3a3a; --text:#fff; --muted:#c8c8c8; --accent:#ffd34d; --accent-ink:#000; --danger:#ff8a80; --ok:#7dffb8; --blue:#9ad0ff; --fs:19px; }
+body.saver *{ animation:none !important; transition:none !important; }
+body.saver .deco, body.saver .ico{ display:none !important; }
+body.saver .card, body.saver .tile{ border:1px solid var(--line); }
+*{ box-sizing:border-box; }
+html,body{ margin:0; }
+body{ font-family:system-ui,"Segoe UI",Roboto,sans-serif; background:#06090d; color:var(--text); font-size:var(--fs); }
+/* toolbar del prototipo */
+.proto{ display:flex; gap:10px; flex-wrap:wrap; align-items:center; padding:10px 14px; background:#0b1017; border-bottom:1px solid #1d2733; position:sticky; top:0; z-index:50; color:#cfd9e6; font-size:14px; }
+.proto b{ color:#fff; margin-right:8px; }
+.seg{ display:inline-flex; border:1px solid #2c3a4c; border-radius:10px; overflow:hidden; }
+.seg button{ background:transparent; color:#cfd9e6; border:0; padding:8px 14px; font:inherit; cursor:pointer; min-height:40px; }
+.seg button.on{ background:var(--accent); color:#1a1200; font-weight:700; }
+.stage{ display:flex; justify-content:center; padding:24px 12px 48px; }
+/* dispositivo */
+.device{ background:var(--bg); color:var(--text); position:relative; overflow:hidden; display:flex; flex-direction:column; }
+.mobile .device{ width:390px; height:780px; border-radius:46px; border:10px solid #000; box-shadow:0 0 0 2px #2b3441, 0 30px 80px #000a; }
+.desktop .device{ width:min(1180px,100%); height:760px; border-radius:12px; border:1px solid #2b3441; flex-direction:row; }
+.statusbar{ height:34px; display:flex; justify-content:space-between; align-items:center; padding:0 22px; font-size:13px; color:var(--muted); flex:none; }
+.desktop .statusbar{ display:none; }
+.content{ flex:1; overflow:auto; padding:6px 16px 20px; }
+.desktop .content{ padding:24px 32px; }
+/* navegación */
+nav{ display:flex; background:var(--panel); border-top:1px solid var(--line); flex:none; }
+nav button{ flex:1; background:none; border:0; color:var(--muted); padding:8px 2px 10px; font:inherit; font-size:11.5px; min-height:58px; cursor:pointer; display:flex; flex-direction:column; align-items:center; gap:2px; }
+nav button .ico{ font-size:20px; }
+nav button.on{ color:var(--accent); font-weight:700; }
+.mobile nav{ order:2; }
+.desktop nav{ flex-direction:column; width:230px; border-top:0; border-right:1px solid var(--line); padding:14px 8px; gap:4px; }
+.desktop nav button{ flex:none; flex-direction:row; justify-content:flex-start; gap:12px; font-size:15px; padding:0 14px; border-radius:12px; min-height:52px; }
+.desktop nav button.on{ background:var(--panel2); }
+.desktop .brand{ display:block; }
+.brand{ display:none; padding:6px 14px 14px; font-weight:800; font-size:18px; }
+.brand span{ color:var(--accent); }
+.desktop .main{ flex:1; display:flex; flex-direction:column; min-width:0; }
+.main{ flex:1; display:flex; flex-direction:column; min-height:0; }
+/* componentes */
+h1{ font-size:1.5em; margin:8px 0 4px; }
+h2{ font-size:1.1em; margin:18px 0 8px; }
+p{ line-height:1.45; margin:6px 0; }
+.muted{ color:var(--muted); font-size:.9em; }
+.card{ background:var(--panel); border:1px solid var(--line); border-radius:var(--radius); padding:14px; margin:10px 0; }
+.grid{ display:grid; gap:10px; grid-template-columns:1fr 1fr; }
+.desktop .grid.g3{ grid-template-columns:repeat(3,1fr); }
+.desktop .grid.g4{ grid-template-columns:repeat(4,1fr); }
+.tile{ background:var(--panel2); border:1px solid var(--line); border-radius:var(--radius); padding:12px 8px; min-height:92px; color:var(--text); font:inherit; cursor:pointer; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; text-align:center; }
+.tile .ico{ font-size:28px; }
+.tile.on{ outline:3px solid var(--accent); }
+.btn{ background:var(--accent); color:var(--accent-ink); border:0; border-radius:14px; font:inherit; font-weight:800; min-height:52px; padding:0 18px; cursor:pointer; width:100%; }
+.btn.ghost{ background:transparent; color:var(--text); border:1px solid var(--line); }
+.btn.danger{ background:var(--danger); color:#1a0000; }
+.btn.small{ width:auto; min-height:44px; }
+.alert{ border-left:6px solid var(--danger); }
+.alert.info{ border-left-color:var(--blue); }
+.badge{ display:inline-block; padding:2px 10px; border-radius:20px; background:var(--panel2); border:1px solid var(--line); font-size:.78em; color:var(--muted); }
+.row{ display:flex; align-items:center; gap:10px; }
+.row.sb{ justify-content:space-between; }
+.chk{ display:flex; gap:12px; align-items:flex-start; padding:12px 4px; border-bottom:1px solid var(--line); min-height:52px; cursor:pointer; }
+.chk:last-child{ border-bottom:0; }
+.chk input{ width:26px; height:26px; flex:none; accent-color:var(--accent); margin-top:2px; }
+.chk.done span{ text-decoration:line-through; color:var(--muted); }
+.bar{ height:12px; background:var(--panel2); border:1px solid var(--line); border-radius:10px; overflow:hidden; }
+.bar i{ display:block; height:100%; background:var(--ok); width:0; transition:width .3s; }
+.steps{ display:flex; gap:6px; overflow:auto; padding-bottom:4px; }
+.steps button{ white-space:nowrap; border:1px solid var(--line); background:var(--panel); color:var(--text); border-radius:20px; padding:8px 14px; font:inherit; min-height:44px; cursor:pointer; }
+.steps button.on{ background:var(--accent); color:var(--accent-ink); font-weight:700; border-color:var(--accent); }
+.stepper{ display:inline-flex; align-items:center; gap:8px; }
+.stepper button{ width:44px; height:44px; border-radius:12px; border:1px solid var(--line); background:var(--panel2); color:var(--text); font-size:22px; cursor:pointer; }
+.stepper b{ min-width:26px; text-align:center; font-size:1.2em; }
+.big{ font-size:2.2em; font-weight:800; font-variant-numeric:tabular-nums; }
+.screen{ display:none; } .screen.on{ display:block; }
+.fl{ position:absolute; inset:0; background:#fff; color:#000; z-index:20; display:none; align-items:center; justify-content:center; flex-direction:column; gap:16px; font-weight:800; }
+.fl.on{ display:flex; }
+.fl.sos{ animation:sos 1.2s steps(1) infinite; }
+@keyframes sos{ 0%,100%{background:#fff} 15%{background:#000} 30%{background:#fff} 45%{background:#000} 60%{background:#fff} 75%{background:#000} }
+.fl button{ background:#000; color:#fff; border:0; border-radius:14px; min-height:56px; padding:0 28px; font:inherit; font-weight:800; cursor:pointer; }
+.hero{ background:linear-gradient(135deg,#3a1d12,#18202b); }
+.mini{ font-size:.82em; color:var(--muted); }
+.warn{ background:#2a1c10; border:1px solid #7a4a10; color:#ffd9a3; border-radius:12px; padding:10px 12px; font-size:.9em; }
+body.saver .warn{ background:#000; border-color:#ffd34d; color:#fff; }
+body.saver .hero{ background:#000; border:1px solid #fff; }
+.in{ background:var(--panel2); color:var(--text); border:1px solid var(--line); border-radius:12px; padding:0 12px; min-height:48px; font:inherit; width:100%; }
+.note{ max-width:760px; margin:0 auto 10px; text-align:center; color:#7f93aa; font-size:13px; padding:0 12px; }
+</style>
+</head>
+<body class="mobile">
+<div class="proto">
+  <b>emergency-app · prototipo</b>
+  <span>Dispositivo:</span>
+  <div class="seg" id="segDev"><button data-v="mobile" class="on">📱 Móvil</button><button data-v="desktop">🖥 Windows</button></div>
+  <span>Modo:</span>
+  <div class="seg" id="segMode"><button data-v="normal" class="on">Normal</button><button data-v="saver">🔋 Ahorro</button></div>
+  <span class="muted">Datos de ejemplo ficticios · funciona sin conexión</span>
+</div>
+<div class="stage" id="stage"><div style="width:100%;display:flex;justify-content:center">
+<div class="device" id="device">
+  <div class="fl" id="fl"><div id="flTxt" style="font-size:2em">LINTERNA</div><button id="flOff">Apagar</button></div>
+  <nav id="nav"><div class="brand">🛟 <span>Emergency</span>App</div></nav>
+  <div class="main">
+    <div class="statusbar"><span>9:41</span><span id="batt">🔋 82 %</span></div>
+    <div class="content" id="content"></div>
+  </div>
+</div>
+</div></div>
+
+<script>
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const TABS=[["home","🏠","Inicio"],["assist","🧭","Qué pasa"],["kits","🎒","Kits"],["lib","📖","Guías"],["tools","🔦","Útiles"],["plan","👪","Mi plan"]];
+const THREATS=[["⚡","Apagón"],["🌊","Inundación"],["🔥","Incendio"],["🌡️","Calor / frío"],["❄️","Nevada"],["🌍","Terremoto"],["🦠","Pandemia"],["💧","Corte de agua"],["📵","Sin comunicaciones"],["☣️","Químico / humo"],["⚠️","Conflicto"],["🛒","Desabastecimiento"]];
+const PHASES={
+ "Ahora":["Mantén la calma: quedarse en casa es lo recomendado salvo que las autoridades digan lo contrario.","Comprueba si es solo tu edificio (mira por la ventana, pregunta al vecino).","Usa la radio a pilas para información oficial; no gastes batería del móvil.","Desconecta aparatos sensibles y deja una luz encendida para saber cuándo vuelve.","Evita abrir nevera y congelador."],
+ "Primeras 4 h":["Localiza linternas y radio; evita velas (riesgo de incendio).","Llena botellas y recipientes de agua mientras haya presión.","Activa el modo ahorro del móvil y baja el brillo.","Avisa por SMS/mensaje corto a tu familia: solo 'estamos bien'.","Nevera: consume antes lo perecedero (aguanta ≈ 4 h cerrada)."],
+ "Primer día":["Agrupa y consume primero lo de la nevera; congelador cerrado aguanta ≈ 48 h.","Revisa medicación y productos de apoyo (pilas del audífono, oxígeno).","Si cocinas con gas: ventila siempre (riesgo de monóxido de carbono).","Ayuda a vecinos mayores o dependientes."],
+ "Día 3 o más":["Racionaliza agua y comida; prioriza vulnerables.","Revisa el plan familiar: punto de encuentro y quién se mueve si hace falta.","Si hay aviso de evacuación: coge la mochila ligera y sigue la ruta oficial.","Considera pasar a casa de familia en la ciudad si la vivienda no es habitable."]
+};
+
+const HH=[["adultos","Adultos","🧑"],["jovenes","Jóvenes (12-17)","🧒"],["ninos","Niños (3-11)","👧"],["bebes","Bebés (0-2)","🍼"],["movred","Movilidad reducida","♿"],["mascotas","Mascotas","🐕"]];
+const HOMES=[["piso1","Piso 1º"],["piso4","Piso 4º"],["chalet","Chalet"]];
+const KTYPES=[["home72","Casa 72 h",3],["home14","Casa 2 semanas",14],["bag","Mochila ligera",3]];
+const nP=h=>h.adultos+h.jovenes+h.ninos+h.bebes+h.movred;
+const kcalDia=h=>h.adultos*2000+h.jovenes*2400+h.ninos*1500+h.movred*1800;
+const KIT=[
+ {id:"agua",n:"Agua potable",u:"L",f:(h,d)=>nP(h)*3.5*d,b:h=>nP(h)*1.5,note:"1,5 L beber + 2 L cocina/higiene por persona y día (mochila: solo beber)"},
+ {id:"comida",n:"Comida sin cocinado",u:"kcal",f:(h,d)=>kcalDia(h)*d,b:h=>kcalDia(h),note:"Latas con abre fácil, galletas, frutos secos (mochila: 1 día)"},
+ {id:"radio",n:"Radio a pilas + pilas",u:"uds",f:()=>1,note:"Para información oficial"},
+ {id:"linterna",n:"Linternas / frontales",u:"uds",f:h=>nP(h),b:h=>Math.max(1,h.adultos+h.jovenes+h.movred),note:"Mejor frontal; evita velas"},
+ {id:"bateria",n:"Batería externa del móvil",u:"uds",f:h=>Math.ceil(nP(h)/2),b:()=>1,note:"Cargada al 100 %"},
+ {id:"efectivo",n:"Efectivo en billetes pequeños",u:"€",f:h=>nP(h)*50,b:()=>100,note:"Si fallan los pagos electrónicos"},
+ {id:"medic",n:"Medicación personal",u:"días",f:(h,d)=>d+7,b:()=>7,note:"Más una semana de margen"},
+ {id:"botiquin",n:"Botiquín básico + manual",u:"uds",f:()=>1,b:()=>1,note:"Versión pequeña en la mochila"},
+ {id:"higiene",n:"Higiene y bolsas de residuos",u:"paq",f:(h,d)=>Math.ceil(nP(h)*d/6),b:()=>1,note:"Papel, jabón, gel, toallitas"},
+ {id:"abrigo",n:"Manta térmica / abrigo",u:"uds",f:h=>nP(h),b:h=>nP(h),note:"Imprescindible en invierno"},
+ {id:"docs",n:"Copias de documentos y recetas",u:"juego",f:()=>1,b:()=>1,note:"Papel + pendrive cifrado"},
+ {id:"extintor",n:"Extintor y cinta americana",u:"uds",f:()=>1,note:"Revisa la caducidad del extintor"},
+ {id:"cocina",n:"Cocina de gas + cartucho",u:"uds",f:()=>1,note:"Solo con ventilación: riesgo de monóxido de carbono"},
+ {id:"pañales",n:"Pañales y toallitas",u:"uds",f:(h,d)=>h.bebes*d*8,b:h=>h.bebes*24,c:h=>h.bebes>0,note:"Unos 8 al día por bebé"},
+ {id:"leche",n:"Leche infantil / papillas",u:"días",f:(h,d)=>h.bebes*(d+3),b:h=>h.bebes*3,c:h=>h.bebes>0,note:"Con agua embotellada para prepararla"},
+ {id:"juegos",n:"Cartas, libros o juegos sin pantalla",u:"uds",f:h=>h.ninos+h.jovenes,c:h=>h.ninos+h.jovenes>0,note:"Reducen el estrés y ahorran batería"},
+ {id:"apoyo",n:"Productos de apoyo y sus pilas",u:"juego",f:h=>h.movred,b:h=>h.movred,c:h=>h.movred>0,note:"Bastón/andador, audífono, oxígeno… según necesidad"},
+ {id:"cronica",n:"Medicación crónica + copia de receta",u:"días",f:(h,d)=>d+14,b:()=>7,c:h=>h.movred>0,note:"Margen de dos semanas en casa"},
+ {id:"pienso",n:"Pienso para mascotas",u:"kg",f:(h,d)=>h.mascotas*0.4*d,b:h=>h.mascotas*0.8,c:h=>h.mascotas>0,note:"Aprox. 400 g por mascota y día"},
+ {id:"aguamasc",n:"Agua para mascotas",u:"L",f:(h,d)=>h.mascotas*d,c:h=>h.mascotas>0,note:"1 L por mascota y día"},
+ {id:"transportin",n:"Correa/transportín y cartilla",u:"uds",f:h=>h.mascotas,b:h=>h.mascotas,c:h=>h.mascotas>0,note:"Cartilla y chip al día"},
+ {id:"escaleras",n:"Frontal + guantes para escaleras a oscuras",u:"juego",f:()=>1,b:()=>1,c:(h,s)=>s.home==="piso4",note:"4º piso: sin ascensor en un apagón"},
+ {id:"butano",n:"Garrafa de butano de repuesto + regulador",u:"uds",f:()=>1,c:(h,s)=>s.home==="chalet",note:"Almacenar en exterior ventilado"},
+ {id:"coche",n:"Cargador de coche y kit mínimo en el maletero",u:"juego",f:()=>1,b:()=>1,c:(h,s)=>s.car,note:"Y depósito al menos a la mitad ante avisos"}
+];
+const qstep=u=>u==="kcal"?500:1;
+const fmtQ=x=>Math.round(x*10)/10;
+function kitItems(){
+  const t=state.kitType, d=KTYPES.find(k=>k[0]===t)[2], h=state.hh, bag=t==="bag";
+  const base=KIT.filter(k=>(!k.c||k.c(h,state))&&(!bag||k.b)).map(k=>({id:k.id,n:k.n,u:k.u,note:k.note,custom:false,
+    q:state.qty[t+":"+k.id]??fmtQ(k.u==="L"||k.u==="kg"?(bag?k.b(h):k.f(h,d)):Math.ceil(bag?k.b(h):k.f(h,d)))}));
+  const cus=state.custom.map(c=>({id:c.id,n:c.n,u:c.u,note:"Elemento propio",custom:true,q:state.qty[t+":"+c.id]??c.q}));
+  return base.concat(cus);
+}
+function hhSummary(){
+  const h=state.hh, N={adultos:["adulto","adultos"],jovenes:["joven","jóvenes"],ninos:["niño","niños"],bebes:["bebé","bebés"],movred:["persona con movilidad reducida","personas con movilidad reducida"],mascotas:["mascota","mascotas"]};
+  const parts=HH.filter(([k])=>h[k]>0).map(([k])=>h[k]+" "+N[k][h[k]===1?0:1]);
+  return (parts.join(", ")||"sin personas")+" · "+HOMES.find(x=>x[0]===state.home)[1]+(state.car?" · coche":"");
+}
+function hogarTips(){
+  const h=state.hh, t=[];
+  if(state.home==="piso4") t.push("4º piso: en un apagón no hay ascensor. Acordad con un vecino la ayuda para bajar y dejad la mochila junto a la puerta.");
+  if(state.home==="piso1") t.push("1º piso: salida fácil. Evita sótanos y garajes si hay aviso de inundación.");
+  if(state.home==="chalet") t.push("Chalet: más espacio para reservas. Revisa gas/depósito y extintor. Nunca uses generador o brasas dentro de casa.");
+  if(h.movred>0) t.push("Movilidad reducida: comprueba autonomía de pilas/baterías de productos de apoyo y define la salida asistida.");
+  if(h.bebes>0) t.push("Bebés: agua embotellada para biberones y reserva de leche y pañales.");
+  if(h.mascotas>0) t.push("Mascotas: pienso, agua y transportín listos; no todos los refugios las admiten.");
+  if(state.car) t.push("Coche: mantén al menos medio depósito ante avisos. Úsalo solo con ruta indicada: semáforos apagados y carreteras saturadas.");
+  return t;
+}
+function phaseItems(p){
+  const h=state.hh, e=[];
+  if(p==="Ahora"&&state.home==="piso4") e.push("Ascensor parado: no lo uses. En un apagón lo recomendado es quedarse; baja solo si te lo indican.");
+  if(p==="Ahora"&&state.home==="chalet") e.push("Si hueles a gas: no enciendas nada, ventila, cierra la llave y llama al 112.");
+  if(p==="Primeras 4 h"&&h.movred>0) e.push("Comprueba la autonomía de pilas, oxígeno o baterías de productos de apoyo.");
+  if(p==="Primeras 4 h"&&h.bebes>0) e.push("Prepara biberones y deja agua embotellada a mano.");
+  if(p==="Primeras 4 h"&&h.mascotas>0) e.push("Agua y pienso a mano; correa y transportín preparados.");
+  if(p==="Día 3 o más"&&state.car) e.push("Coche con al menos medio depósito. Úsalo solo si hay ruta oficial indicada.");
+  return PHASES[p].concat(e);
+}
+
+const LIB=[
+ ["🩹","Hemorragia fuerte","Presiona directamente con gasa o tela limpia, sin soltar. Si empapa, añade más encima sin retirar. Eleva si es un miembro. Llama al 112.","Cruz Roja / ERC · revisar 2026"],
+ ["💧","Potabilizar agua","Hierve 1 minuto (3 si estás en altura). Si no puedes: filtra y usa pastillas potabilizadoras según prospecto. No uses agua de origen químico dudoso.","OMS · revisar 2026"],
+ ["🔥","Cocinar sin luz con seguridad","Solo con ventilación abundante. Nunca barbacoa o brasas en interior. Detecta síntomas de CO: dolor de cabeza, mareo, náuseas → sal al aire libre y llama al 112.","Sanidad · revisar 2026"],
+ ["🥵","Golpe de calor","Lleva a la persona a un sitio fresco, afloja ropa, moja piel y abanica, da agua a sorbos si está consciente. Si hay confusión o desmayo: 112.","AEMET / Sanidad · revisar 2026"],
+ ["📻","ES-Alert","Es un aviso oficial que llega al móvil en tu zona. Léelo entero, sigue las instrucciones (p. ej. confinarte) y no llames al 112 por curiosidad.","Protección Civil · revisar 2026"],
+ ["🏠","Confinamiento (humo/químico)","Entra en casa, cierra puertas y ventanas, apaga ventilación y aire acondicionado, sella rendijas con paños húmedos y sigue la radio.","Protección Civil · revisar 2026"]
+];
+const state={tab:"home",threat:"Apag\u00f3n",phase:"Ahora",hh:{adultos:2,jovenes:0,ninos:1,bebes:0,movred:0,mascotas:0},home:"piso1",car:true,kitType:"home72",editing:false,checks:{},kit:{},custom:[],hidden:{},qty:{}};
+
+function renderNav(){
+  const n=$("#nav"); $$("button",n).forEach(b=>b.remove());
+  TABS.forEach(([id,ico,t])=>{ const b=document.createElement("button"); b.dataset.id=id; b.className=state.tab===id?"on":""; b.innerHTML=`<span class="ico">${ico}</span><span>${t}</span>`; b.onclick=()=>{state.tab=id;render()}; n.appendChild(b); });
+}
+function chk(id,text){ const on=!!state.checks[id]; return `<label class="chk ${on?"done":""}"><input type="checkbox" data-c="${id}" ${on?"checked":""}><span>${text}</span></label>`; }
+function bar(p){ return `<div class="bar"><i style="width:${p}%"></i></div>`; }
+
+const SCREENS={
+home(){ return `
+ <h1>Hola 👋</h1><p class="muted">Guadalajara · ${hhSummary()}</p>
+ <div class="card alert"><div class="row sb"><b>⚠️ Aviso de ejemplo</b><span class="badge">simulado</span></div><p>AEMET: aviso amarillo por lluvias en el Henares. Evita cauces y zonas bajas.</p></div>
+ <div class="card hero"><b style="font-size:1.15em">¿Qué está pasando?</b><p class="muted">Te guío paso a paso, sin conexión.</p><button class="btn" onclick="go('assist')">Abrir asistente</button></div>
+ <div class="grid" style="margin-top:8px"><button class="btn danger" onclick="alert('En la app real: marca el 112')">📞 Llamar al 112</button><button class="btn ghost" onclick="go('plan')">🪪 Tarjeta médica</button></div>
+ <h2>Tu preparación</h2>
+ <div class="card"><div class="row sb"><b>Kit de casa 72 h</b><span id="homePct"></span></div>${bar(kitPct())}<p class="mini">Próxima revisión del kit: dentro de 5 meses.</p></div>
+ <h2>Amenazas</h2>
+ <div class="grid g4">${THREATS.slice(0,8).map(([i,t])=>`<button class="tile" onclick="pick('${t}')"><span class="ico">${i}</span><span>${t}</span></button>`).join("")}</div>
+ <p class="mini">Contenido orientativo. No sustituye las indicaciones del 112, Protección Civil o ES-Alert.</p>`;},
+assist(){
+ const ph=Object.keys(PHASES);
+ const items=phaseItems(state.phase); const done=items.filter((_,i)=>state.checks[`a:${state.threat}:${state.phase}:${i}`]).length;
+ return `<h1>¿Qué pasa?</h1>
+ <div class="steps">${THREATS.map(([i,t])=>`<button class="${t===state.threat?"on":""}" onclick="pick('${t}')">${i} ${t}</button>`).join("")}</div>
+ <div class="warn" style="margin:10px 0">Prototipo: solo <b>Apagón</b> tiene pasos de ejemplo. El resto se redactará con fuentes oficiales.</div>
+ <div class="card"><div class="row sb"><b>${state.threat} · quedarse en casa</b><span class="badge">${done}/${items.length}</span></div>
+ <div class="steps" style="margin:10px 0">${ph.map(p=>`<button class="${p===state.phase?"on":""}" onclick="phase('${p}')">${p}</button>`).join("")}</div>
+ ${items.map((t,i)=>chk(`a:${state.threat}:${state.phase}:${i}`,t)).join("")}</div>
+ <div class="card alert info"><b>¿Hay que salir?</b><p>Solo si lo ordenan las autoridades o tu vivienda no es segura. Coge la <b>mochila ligera</b>, avisa a la familia y ve al punto de encuentro acordado.</p><button class="btn ghost" onclick="go('plan')">Ver mi plan de salida asistida</button></div>`;},
+kits(){
+ const t=state.kitType, d=KTYPES.find(k=>k[0]===t)[2];
+ const all=kitItems(), vis=all.filter(i=>!state.hidden[i.id]), hid=all.length-vis.length;
+ const got=vis.filter(i=>state.kit[t+":"+i.id]).length, pct=vis.length?Math.round(got/vis.length*100):0, ed=state.editing;
+ return `<h1>Kits</h1>
+ <div class="steps">${KTYPES.map(k=>`<button class="${k[0]===t?"on":""}" onclick="setKit('${k[0]}')">${k[1]}</button>`).join("")}</div>
+ <div class="card"><div class="row sb"><div><b>Hogar</b><div class="mini">${hhSummary()}</div></div><button class="btn small ghost" onclick="go('plan')">Editar</button></div>
+ <p class="mini">${t==="bag"?"Mochila ligera: solo lo imprescindible para una salida corta y asistida.":"Autonomía de "+d+" días, calculada con tu hogar."}</p></div>
+ <div class="row sb"><b>Tengo ${got} de ${vis.length}</b><span class="mini">${pct} %</span></div>${bar(pct)}
+ <div class="row sb" style="margin-top:12px"><b>Lista</b><button class="btn small ${ed?"":"ghost"}" onclick="state.editing=!state.editing;render()">${ed?"✔ Terminar":"✏️ Personalizar"}</button></div>
+ <div class="card">${vis.map(i=>{
+   const k=t+":"+i.id, st=qstep(i.u);
+   return `<div class="chk ${state.kit[k]?"done":""}" style="align-items:center">
+    ${ed?"":`<input type="checkbox" onchange="tick('${k}',this.checked)" ${state.kit[k]?"checked":""}>`}
+    <span style="flex:1"><b>${i.n}</b><br><span class="mini">${i.note}</span></span>
+    ${ed?`<span class="stepper"><button onclick="qty('${i.id}',-${st})">−</button><b style="min-width:54px">${i.q}</b><button onclick="qty('${i.id}',${st})">+</button></span>
+          <button class="btn small ghost" style="min-width:44px;padding:0 10px" title="${i.custom?"Eliminar":"No lo necesito"}" onclick="${i.custom?`delItem('${i.id}')`:`hide('${i.id}')`}">🗑</button>`
+        :`<span class="badge">${i.q} ${i.u}</span>`}
+   </div>`; }).join("")}</div>
+ ${ed?`<div class="card"><b>➕ Añadir elemento propio</b>
+   <div class="grid" style="margin-top:8px"><input class="in" id="ciN" placeholder="Nombre (p. ej. Gafas de repuesto)"><input class="in" id="ciQ" type="number" min="1" value="1"></div>
+   <div class="grid" style="margin-top:8px"><input class="in" id="ciU" value="uds" placeholder="Unidad"><button class="btn" onclick="addItem()">Añadir</button></div>
+   ${hid?`<button class="btn ghost" style="margin-top:10px" onclick="state.hidden={};render()">Restaurar ${hid} oculto${hid>1?"s":""}</button>`:""}
+   <p class="mini">Los cambios se guardan en el dispositivo. «Restaurar» devuelve la lista calculada.</p></div>`:""}
+ <div class="warn">Orientativo: ajusta cantidades a tu criterio. Mochila ligera: evita exceso de peso (movilidad reducida).</div>`;},
+lib(){ return `<h1>Guías offline</h1><p class="muted">Cada ficha indica su fuente y fecha de revisión.</p>
+ ${LIB.map(([i,t,b,s])=>`<div class="card"><div class="row"><span class="ico" style="font-size:26px">${i}</span><b>${t}</b></div><p>${b}</p><span class="badge">${s}</span></div>`).join("")}`;},
+tools(){ return `<h1>Útiles</h1>
+ <div class="grid g3"><button class="tile" onclick="fl(false)"><span class="ico">🔦</span>Linterna (pantalla)</button><button class="tile" onclick="fl(true)"><span class="ico">🆘</span>SOS visual</button><button class="tile" onclick="alert('Brújula: requiere sensores; llegará con Capacitor')"><span class="ico">🧭</span>Brújula</button></div>
+ <h2>Temporizadores</h2>
+ <div class="grid"><div class="card"><div class="mini">Nevera cerrada</div><div class="big" id="t1">4:00:00</div><button class="btn small" onclick="startT('t1',4*3600)">Iniciar</button></div>
+ <div class="card"><div class="mini">Congelador cerrado</div><div class="big" id="t2">48:00:00</div><button class="btn small" onclick="startT('t2',48*3600)">Iniciar</button></div></div>
+ <h2>Autonomía de batería</h2>
+ <div class="card"><div class="row sb"><span>Batería externa (mAh)</span><b>10000</b></div><div class="row sb"><span>Móvil en ahorro</span><b>≈ 3,5 recargas</b></div><p class="mini">En modo ahorro: pantalla negra, sin animaciones, brillo bajo y radio móvil solo si es necesario.</p></div>`;},
+plan(){ const tips=hogarTips(); return `<h1>Mi plan familiar</h1>
+ <div class="card"><b>🏠 Mi hogar</b><p class="mini">Con esto se calculan kits y se adaptan los pasos del asistente.</p>
+  ${HH.map(([k,l,i])=>`<div class="row sb" style="padding:6px 0"><span>${i} ${l}</span><span class="stepper"><button onclick="hh('${k}',-1)">−</button><b>${state.hh[k]}</b><button onclick="hh('${k}',1)">+</button></span></div>`).join("")}
+  <h2>Vivienda</h2>
+  <div class="steps">${HOMES.map(([k,l])=>`<button class="${state.home===k?"on":""}" onclick="state.home='${k}';render()">${l}</button>`).join("")}</div>
+  <label class="chk" style="margin-top:6px"><input type="checkbox" ${state.car?"checked":""} onchange="state.car=this.checked;render()"><span>🚗 Tengo coche</span></label>
+  ${tips.length?`<h2>Ten en cuenta</h2>${tips.map(x=>`<p class="mini">• ${x}</p>`).join("")}`:""}</div>
+ <div class="card"><b>🪪 Tarjeta de emergencia</b><p>Nombre: Persona Ejemplo<br>Alergias: ninguna<br>Medicación: ejemplo 1 comp./día<br>Contacto: Familiar A · 600 000 001</p><button class="btn ghost">Imprimir / exportar</button></div>
+ <div class="card"><b>📍 Puntos de encuentro</b><p>1. Portal del edificio<br>2. Casa de Familiar B (misma ciudad)<br>3. Parque cercano (si el edificio no es seguro)</p></div>
+ <div class="card"><b>📞 ¿Quién avisa a quién?</b><p>Persona 1 → Familiar A → Familiar B.<br>Sin cobertura: SMS corto «estamos bien» y acudir al punto 2 a las 18:00.</p></div>
+ <div class="card"><b>♿ Salida asistida</b><p>${state.hh.movred>0?"Persona con movilidad reducida: ayuda de vecino acordado; trayecto corto"+(state.home==="piso4"?" y plan de bajada sin ascensor":"")+"; bastón o silla en la mochila.":"Sin personas con movilidad reducida indicadas en el hogar."}</p></div>
+ <div class="card"><b>💾 Datos</b><p class="mini">Todo se guarda solo en este dispositivo.</p><div class="grid"><button class="btn ghost">Exportar copia</button><button class="btn ghost">Importar</button></div></div>`;}
+};
+
+function kitPct(){ const p=state.kitType; state.kitType="home72"; const v=kitItems().filter(i=>!state.hidden[i.id]); const g=v.filter(i=>state.kit["home72:"+i.id]).length; state.kitType=p; return v.length?Math.round(g/v.length*100):0; }
+function go(t){state.tab=t;render();}
+function pick(t){state.threat=t;state.tab="assist";render();}
+function phase(p){state.phase=p;render();}
+function hh(k,v){ const max=k==="mascotas"?6:12; state.hh[k]=Math.max(0,Math.min(max,state.hh[k]+v)); if(nP(state.hh)<1) state.hh.adultos=1; state.qty={}; render(); }
+function setKit(t){state.kitType=t;render();}
+function tick(k,v){state.kit[k]=v;render();}
+function qty(id,dv){ const k=state.kitType+":"+id; const cur=kitItems().find(i=>i.id===id).q; state.qty[k]=Math.max(0,fmtQ(cur+dv)); render(); }
+function hide(id){state.hidden[id]=true;render();}
+function delItem(id){state.custom=state.custom.filter(c=>c.id!==id);render();}
+function addItem(){ const n=$("#ciN").value.trim(); if(!n) return; state.custom.push({id:"c"+Date.now(),n:n.slice(0,60),u:($("#ciU").value.trim()||"uds").slice(0,10),q:Math.max(1,parseInt($("#ciQ").value)||1)}); render(); }
+function render(){
+  renderNav();
+  $("#content").innerHTML=SCREENS[state.tab]();
+  $$("[data-c]").forEach(e=>e.onchange=()=>{state.checks[e.dataset.c]=e.checked;render();});
+  $$("[data-k]").forEach(e=>e.onchange=()=>{state.kit[e.dataset.k]=e.checked;render();});
+  const hp=$("#homePct"); if(hp) hp.textContent=kitPct()+" %";
+  $("#content").scrollTop=0;
+}
+function fl(sos){
+  if(sos && document.body.classList.contains("saver")){ alert("En modo ahorro el SOS parpadeante se desactiva para ahorrar batería."); return; }
+  const f=$("#fl"); f.className="fl on"+(sos?" sos":""); $("#flTxt").textContent=sos?"SOS":"LINTERNA";
+}
+$("#flOff").onclick=()=>$("#fl").className="fl";
+const timers={};
+function startT(id,s){ clearInterval(timers[id]); let r=s; const el=$("#"+id); const f=x=>`${Math.floor(x/3600)}:${String(Math.floor(x%3600/60)).padStart(2,"0")}:${String(x%60).padStart(2,"0")}`;
+  el.textContent=f(r); timers[id]=setInterval(()=>{ r=Math.max(0,r-60); el.textContent=f(r); },100); /* demo acelerada: 1 min por 0,1 s */ }
+$$("#segDev button").forEach(b=>b.onclick=()=>{ $$("#segDev button").forEach(x=>x.classList.toggle("on",x===b)); document.body.classList.remove("mobile","desktop"); document.body.classList.add(b.dataset.v); render(); });
+$$("#segMode button").forEach(b=>b.onclick=()=>{ $$("#segMode button").forEach(x=>x.classList.toggle("on",x===b)); document.body.classList.toggle("saver",b.dataset.v==="saver"); $("#batt").textContent=b.dataset.v==="saver"?"🔋 15 % · ahorro":"🔋 82 %"; render(); });
+render();
+</script>
+</body>
+</html>

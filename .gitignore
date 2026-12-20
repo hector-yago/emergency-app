@@ -22,3 +22,13 @@
 # virtual machine crash logs, see http://www.java.com/en/download/help/error_hotspot.xml
 hs_err_pid*
 replay_pid*
+
+# Datos personales y artefactos locales (nunca al repositorio)
+GUÍA DE SUPERVIVENCIA*.docx
+*.docx
+.idea/
+app/dist/
+app/dist-pages/
+app/node_modules/
+app/.angular/
+app/coverage/
